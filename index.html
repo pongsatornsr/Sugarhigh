@@ -166,10 +166,8 @@
       box-shadow: 0 8px 18px -6px rgba(22, 163, 74, 0.55);
     }
 
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-    }
+    html { max-width: 100%; }
+    body { max-width: 100%; overflow-x: clip; }
     input[type="date"] {
       -webkit-appearance: none;
       appearance: none;
@@ -191,7 +189,6 @@
     /* Mobile App / PWA Polish */
     html, body {
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: contain;
     }
     header {
       padding-top: env(safe-area-inset-top);
@@ -276,7 +273,7 @@
     </div>
   </header>
 
-  <main class="mx-auto w-full max-w-7xl overflow-x-hidden px-3.5 py-4 sm:px-6 sm:py-6">
+  <main class="mx-auto w-full max-w-7xl px-3.5 py-4 sm:px-6 sm:py-6">
 
     <!-- ==================== VIEW 1: DASHBOARD ==================== -->
     <section id="view-dashboard" class="view-panel space-y-4">
@@ -327,6 +324,18 @@
           </div>
           <button id="btnDashClearFilter" type="button" class="flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-sm font-bold text-emerald-700 hover:bg-emerald-50"><i data-lucide="rotate-ccw" class="h-4 w-4"></i><span>ล้างตัวกรอง</span></button>
         </div>
+      </div>
+
+      <div class="depth-card rounded-3xl p-4 sm:p-6">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <h3 class="text-base font-bold text-emerald-950">รวมกี่ตันแล้ว</h3>
+          <div class="flex rounded-xl bg-slate-100 p-1">
+            <button type="button" data-group="plot" class="min-h-[40px] rounded-lg px-4 text-sm font-bold">แปลง</button>
+            <button type="button" data-group="plate" class="min-h-[40px] rounded-lg px-4 text-sm font-bold">รถบรรทุก</button>
+          </div>
+        </div>
+        <div id="groupSummary" class="space-y-2"></div>
+        <p class="mt-3 text-xs text-slate-500">แตะรายการเพื่อดูบิลทั้งหมดของแปลง/รถคันนั้น</p>
       </div>
 
       <div class="depth-card rounded-3xl p-4 sm:p-6">
@@ -493,7 +502,7 @@
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-12">
           <div class="relative col-span-2 sm:col-span-6">
             <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-emerald-900/45"></i>
-            <input id="searchInput" type="text" placeholder="ค้นหา เลขที่บิล / ทะเบียนรถ / ผู้ว่าจ้าง" class="w-full rounded-xl border border-emerald-950/15 bg-white px-3.5 py-3 text-base text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 pl-11" />
+            <input id="searchInput" type="text" placeholder="ค้นหา เลขบิล / ทะเบียนรถ / แปลง / ผู้ว่าจ้าง" class="w-full rounded-xl border border-emerald-950/15 bg-white px-3.5 py-3 text-base text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 pl-11" />
           </div>
           <select id="filterType" class="w-full rounded-xl border border-emerald-950/15 bg-white px-3.5 py-3 text-base text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 font-semibold sm:col-span-3"><option value="ALL">ทุกประเภท</option><option value="อ้อยสด">อ้อยสด</option><option value="อ้อยที่ถูกเผา">อ้อยที่ถูกเผา</option><option value="อ้อยยอดยาว">อ้อยยอดยาว</option></select>
           <select id="sortOrder" class="w-full rounded-xl border border-emerald-950/15 bg-white px-3.5 py-3 text-base text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 font-semibold sm:col-span-3"><option value="billDesc">บิลล่าสุดก่อน</option><option value="billAsc">บิลเก่าสุดก่อน</option><option value="netDesc">น้ำหนักมากสุดก่อน</option><option value="dateDesc">วันที่ล่าสุดก่อน</option></select>
@@ -943,10 +952,47 @@
       const f = document.getElementById('dashFilterFrom').value, t = document.getElementById('dashFilterTo').value;
       let hit = '';
       for (const k in PERIODS) { const [a, b] = PERIODS[k](); if (a === f && b === t) { hit = k; break; } }
+      document.querySelectorAll('[data-group]').forEach(btn => btn.addEventListener('click', () => { state.groupBy = btn.dataset.group; renderDashboard(); }));
       document.querySelectorAll('[data-period]').forEach(c => {
         const on = c.dataset.period === hit;
         c.className = 'shrink-0 rounded-full border px-4 py-2.5 text-sm font-bold ' + (on ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-emerald-950/15 bg-white text-emerald-900');
       });
+    }
+
+    state.groupBy = 'plot';
+    function renderGroupSummary(bills) {
+      const wrap = document.getElementById('groupSummary');
+      if (!wrap) return;
+      document.querySelectorAll('[data-group]').forEach(btn => {
+        const on = btn.dataset.group === state.groupBy;
+        btn.className = 'min-h-[40px] rounded-lg px-4 text-sm font-bold ' + (on ? 'bg-white text-emerald-800 shadow' : 'text-slate-500');
+      });
+      const isPlot = state.groupBy === 'plot';
+      const map = {};
+      bills.forEach(b => {
+        const key = ((isPlot ? b.plotName : b.plate) || '').trim();
+        const k = key || (isPlot ? 'ไม่ระบุแปลง' : 'ไม่ระบุทะเบียน');
+        const g = map[k] || (map[k] = { key: key, name: k, net: 0, trips: 0, income: 0 });
+        g.net += Number(b.netWeight) || 0;
+        g.trips++;
+        g.income += (Number(b.netWeight) || 0) * getBillCutRate(b);
+      });
+      const rows = Object.values(map).sort((a, b) => b.net - a.net);
+      if (!rows.length) { wrap.innerHTML = '<div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">ยังไม่มีบิลในช่วงที่เลือก</div>'; return; }
+      const max = rows[0].net || 1;
+      wrap.innerHTML = rows.map(g => `
+        <button type="button" data-gkey="${escapeHtml(g.key)}" class="block w-full rounded-xl border border-emerald-950/10 bg-white p-3 text-left active:bg-emerald-50">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0"><div class="truncate font-bold text-emerald-950">${escapeHtml(g.name)}</div><div class="text-xs text-slate-500">${g.trips} เที่ยว • ค่าตัด ${fmtBaht(g.income)}</div></div>
+            <div class="shrink-0 text-right"><span class="text-xl font-extrabold text-emerald-700 tabular-nums">${fmtTon(g.net)}</span> <span class="text-xs text-slate-500">ตัน</span></div>
+          </div>
+          <div class="mt-2 h-2 overflow-hidden rounded-full bg-emerald-100"><div class="h-full rounded-full bg-emerald-500" style="width:${Math.max(3, g.net / max * 100)}%"></div></div>
+        </button>`).join('');
+      wrap.querySelectorAll('[data-gkey]').forEach(btn => btn.addEventListener('click', () => {
+        const si = document.getElementById('searchInput');
+        si.value = btn.dataset.gkey;
+        switchTab('ledger');
+      }));
     }
 
     // ==================== RENDER DASHBOARD ====================
@@ -1007,6 +1053,7 @@
       paintChips();
 
       renderRecentBills(bills);
+      renderGroupSummary(bills);
       renderChart(bills);
     }
 
@@ -1124,7 +1171,7 @@
 
       let list = state.bills.filter(b => {
         const matchType = type === 'ALL' || b.caneType === type;
-        const matchQ = !q || [b.billNo, b.plate, b.owner, b.weighInNo, b.sampleNo, b.qrCode].some(v => String(v || '').toLowerCase().includes(q));
+        const matchQ = !q || [b.billNo, b.plate, b.owner, b.plotName, b.weighInNo, b.sampleNo, b.qrCode].some(v => String(v || '').toLowerCase().includes(q));
         return matchType && matchQ;
       });
 
