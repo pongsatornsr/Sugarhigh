@@ -16,6 +16,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -2484,18 +2485,95 @@
       m.classList.add('flex');
     }
 
-    // ==================== REAL CLIENT-SIDE OCR PARSER ====================
-    function extractLicensePlate(rawText) {
-      const normalized = rawText
-        .replace(/[–—−_]/g, '-')
+    // ==================== REAL CLIENT-SIDE OCR + QR PARSER ====================
+    function normalizeOcrText(raw) {
+      const thaiDigits = '๐๑๒๓๔๕๖๗๘๙';
+      return String(raw || '')
+        .replace(/[๐-๙]/g, (ch) => String(thaiDigits.indexOf(ch)))
+        .replace(/[–—−]/g, '-')
+        .replace(/…/g, '...')
         .replace(/[\u200B-\u200D\uFEFF]/g, '');
+    }
 
-      // Strategy 0: Match exact digits against known truck plates already saved (only 5 trucks!)
+    function decodeQrCodesFromCanvas(dataUrl, rotationDeg) {
+      return new Promise((resolve) => {
+        if (typeof jsQR === 'undefined') { resolve([]); return; }
+        const img = new Image();
+        img.onload = () => {
+          const found = new Set();
+          try {
+            const rot = ((rotationDeg || 0) % 360 + 360) % 360;
+            const swap = rot === 90 || rot === 270;
+            const maxDim = 1400;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const dw = Math.max(1, Math.round(img.width * scale));
+            const dh = Math.max(1, Math.round(img.height * scale));
+            const c = document.createElement('canvas');
+            c.width = swap ? dh : dw;
+            c.height = swap ? dw : dh;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.translate(c.width / 2, c.height / 2);
+            ctx.rotate((rot * Math.PI) / 180);
+            ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+
+            // Scan quadrants (where QR codes sit on แบบ อ.๑) plus full lower half
+            const regions = [
+              [0.50, 0.45, 0.50, 0.55], // bottom-right (W-000925-00051-171226)
+              [0.00, 0.40, 0.45, 0.50], // bottom-left (20261216221310000)
+              [0.00, 0.00, 1.00, 1.00]  // full image fallback
+            ];
+            for (const [rx, ry, rw, rh] of regions) {
+              const x = Math.round(c.width * rx);
+              const y = Math.round(c.height * ry);
+              const w = Math.max(1, Math.round(c.width * rw));
+              const h = Math.max(1, Math.round(c.height * rh));
+              const imgData = ctx.getImageData(x, y, w, h);
+              const qr = jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
+              if (qr && qr.data) found.add(qr.data.trim());
+            }
+          } catch (e) {}
+          resolve([...found]);
+        };
+        img.onerror = () => resolve([]);
+        img.src = dataUrl;
+      });
+    }
+
+    function parseWeighbillQr(qrList) {
+      const out = {};
+      for (const raw of (qrList || [])) {
+        const s = String(raw || '').trim();
+        // Format: W-000925-00051-171226
+        const mW = s.match(/W-(\d{4,7})-(\d{3,6})-(\d{2})(\d{2})(\d{2})/i);
+        if (mW) {
+          out.qrCode = mW[0].toUpperCase();
+          out.billNo = String(parseInt(mW[1], 10));
+          out.farmerId = String(parseInt(mW[2], 10));
+          const dd = mW[3], mm = mW[4], yy = parseInt(mW[5], 10);
+          const yyyy = yy >= 60 ? (1957 + yy) : (2000 + yy);
+          out.date = `${yyyy}-${mm}-${dd}`;
+        }
+        // Format: 20261216221310000 (YYYYMMDDHHMM + 5-digit weighInNo)
+        const mLeft = s.match(/^(20\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{4,6})$/);
+        if (mLeft) {
+          out.weighInNo = mLeft[6];
+        }
+      }
+      return out;
+    }
+
+    function extractLicensePlate(rawText) {
+      const normalized = normalizeOcrText(rawText)
+        .replace(/[–—−_]/g, '-');
+
+      // Strategy 0: Match exact digits against known truck plates already saved
       const knownPlates = [...new Set(state.bills.map(b => (b.plate || '').trim()).filter(Boolean))];
       for (const kp of knownPlates) {
         const digitsOnly = kp.replace(/\D/g, '');
         if (digitsOnly.length >= 6) {
-          const pat = digitsOnly.slice(-6, -4) + '[\\s\\-._:]{0,3}' + digitsOnly.slice(-4);
+          const pat = digitsOnly.slice(-6, -4) + '[\\s\\-._:]{0,4}' + digitsOnly.slice(-4);
           if (new RegExp(pat).test(normalized)) {
             return `${digitsOnly.slice(-6, -4)}-${digitsOnly.slice(-4)}`;
           }
@@ -2506,16 +2584,19 @@
         }
       }
 
-      // Strategy 1: Digits right after "ทะเบียนรถ" (ignores Thai prefix letters completely)
-      const labelMatch = normalized.match(/ทะเบียน\s*รถ[^\d]{0,18}(\d{2})[\s\-._:]{0,3}(\d{4})/);
+      // Strategy 1: Digits right after "ทะเบียนรถ" (tolerates dotted leaders, Thai prefix like สบ-, and spaces)
+      const labelMatch = normalized.match(/ทะเบียน\s*รถ[\s\S]{0,28}?(\d{2})[\s\-._:]{0,3}(\d{4})/);
       if (labelMatch) {
         return `${labelMatch[1]}-${labelMatch[2]}`;
       }
 
-      // Strategy 2: Any commercial numeric plate format XX-XXXX (e.g. 85-0675, 85 4797)
-      const numericMatches = [...normalized.matchAll(/(?<!\d)(\d{2})[\s\-._:]{1,2}(\d{4})(?!\d)/g)];
-      if (numericMatches.length) {
-        return `${numericMatches[0][1]}-${numericMatches[0][2]}`;
+      // Strategy 2: Any commercial numeric plate format XX-XXXX (e.g. สบ-85-2456, 85-2456, 85 2456)
+      const allMatches = [...normalized.matchAll(/(\d{2})[\s\-._:]{1,3}(\d{4})(?!\d)/g)];
+      for (const m of allMatches) {
+        const full = `${m[1]}-${m[2]}`;
+        // Skip postal/year/phone patterns
+        if (m[2] === '2569' || m[2] === '2568' || m[2] === '2570' || m[1] === '02' || m[1] === '18') continue;
+        return full;
       }
 
       // Strategy 3: 4-digit tail matching a known plate
@@ -2556,45 +2637,67 @@
     }
 
     function extractCaneTypeAndCode(clean) {
-      // Priority 1: Check explicit 3-digit cane code printed in the middle box (most reliable on แบบ อ.๑)
       if (/008\s*.*(ท่อนสด|อ้อยสด|สด)/i.test(clean) || /(ท่อนสด|อ้อยท่อนสด)/i.test(clean)) {
         return { caneType: 'อ้อยสด', caneCode: '008 อ้อยท่อนสด' };
       }
       if (/009\s*.*(ไฟไหม้|เผา)/i.test(clean) || /(ท่อนไฟไหม้|อ้อยไฟไหม้|อ้อยท่อนไฟไหม้)/i.test(clean)) {
         return { caneType: 'อ้อยที่ถูกเผา', caneCode: '009 อ้อยท่อนไฟไหม้' };
       }
-      // Priority 2: Check for an actual checkmark character right before the checkbox label
       if (/[✓✔☑xXvV\/]\s*อ้อยที่ถูกเผา/.test(clean)) {
         return { caneType: 'อ้อยที่ถูกเผา', caneCode: 'อ้อยที่ถูกเผา' };
       }
       if (/[✓✔☑xXvV\/]\s*(อ้อยสด|ออยสด|อ้อยสต)/.test(clean)) {
         return { caneType: 'อ้อยสด', caneCode: '008 อ้อยท่อนสด' };
       }
-      // Safe default: NEVER assume burned just because the printed form lists the label "อ้อยที่ถูกเผา"
       return { caneType: 'อ้อยสด', caneCode: '008 อ้อยท่อนสด' };
     }
 
     function extractValidWeights(clean) {
-      // Normalize commas or spaces accidentally placed inside decimals (e.g. 33,560 -> 33.560)
-      const normalized = clean.replace(/(\d{1,2})[,](\d{3})(?!\d)/g, '$1.$2');
-      const nums = [...normalized.matchAll(/(\d{1,2}\.\d{3})/g)]
-        .map(m => parseFloat(m[1]))
-        .filter(n => n > 0.5 && n < 80);
+      // Repair common OCR artifacts inside weight numbers (e.g. "36,160", "36 160", "36.16O", "36. 160")
+      const repaired = clean
+        .replace(/(\d)[Oo](\d)/g, '$10$2')
+        .replace(/(\d{1,2}[.,\s]\d{2})[Oo]/g, '$10')
+        .replace(/(\d{1,2})\s*[,\.·]\s*(\d{3})(?!\d)/g, '$1.$2')
+        .replace(/(\d{2})\s+(\d{3})(?=\s*ตัน|\s|$)/g, '$1.$2');
 
-      // Search for a mathematically consistent triplet: gross - tare ≈ net
+      const candidates = [];
+      for (const m of repaired.matchAll(/(?<!\d)(\d{1,2}\.\d{3})(?!\d)/g)) {
+        const val = parseFloat(m[1]);
+        if (val > 0.5 && val < 80) candidates.push(val);
+      }
+      // Also support missing decimal dot (e.g. 36160 -> 36.160) ONLY near "น้ำหนัก" or "ตัน"
+      if (candidates.length < 3) {
+        for (const m of repaired.matchAll(/(?:น้ำหนัก\S{0,8}|รวม|รถ|สุทธิ)[\s:._\-]{0,6}(\d{5})(?!\d)/g)) {
+          const val = parseInt(m[1], 10) / 1000;
+          if (val >= 5 && val <= 65 && !candidates.some(c => Math.abs(c - val) < 0.001)) {
+            candidates.push(val);
+          }
+        }
+      }
+
+      // Deduplicate while keeping order
+      const nums = [];
+      for (const v of candidates) {
+        if (!nums.some(x => Math.abs(x - v) < 0.0005)) nums.push(v);
+      }
+
+      // Priority 1: Exact mathematically consistent triplet gross - tare ≈ net
       for (let i = 0; i < nums.length; i++) {
         for (let j = 0; j < nums.length; j++) {
           if (i === j || nums[i] <= nums[j]) continue;
           for (let k = 0; k < nums.length; k++) {
             if (k === i || k === j) continue;
-            if (Math.abs((nums[i] - nums[j]) - nums[k]) < 0.02) {
+            if (Math.abs((nums[i] - nums[j]) - nums[k]) < 0.05) {
               return { gross: nums[i], tare: nums[j], net: nums[k] };
             }
           }
         }
       }
 
-      if (nums.length >= 3) return { gross: nums[0], tare: nums[1], net: nums[2] };
+      if (nums.length >= 3) {
+        const sorted = [...nums].sort((a, b) => b - a);
+        return { gross: sorted[0], tare: sorted[2], net: sorted[1] };
+      }
       if (nums.length === 2) {
         const gross = Math.max(nums[0], nums[1]);
         const tare = Math.min(nums[0], nums[1]);
@@ -2603,28 +2706,42 @@
       return { gross: undefined, tare: undefined, net: undefined };
     }
 
-    function parseThaiBillText(text) {
-      const clean = text.replace(/\s+/g, ' ');
-      const billMatch = clean.match(/เลขที่\s*[:.\-_]{0,6}\s*(\d{3,6})/);
-      const sampleMatch = clean.match(/(D\d+\s*ตัวอย่าง\s*\d+)/i);
-      const weighMatch = clean.match(/เลขที่ชั่งเข้า\s*[:.\-_]{0,8}\s*(\d{3,6})/);
-      const farmerMatch = clean.match(/ทะเบียนชาวไร่\s*[:.\-_]{0,8}\s*(\d{1,6})/);
-      const ownerMatch = clean.match(/เจ้าของอ้อย\s*[:.\-_]{0,8}\s*([ก-๙\s]{3,40}?)(?=\s*ทะเบียน|\s*หัวหน้า|\d|$)/);
+    function parseThaiBillText(text, qrList = []) {
+      const normalized = normalizeOcrText(text);
+      const clean = normalized.replace(/\s+/g, ' ');
+      const qrData = parseWeighbillQr(qrList);
+
+      // Also check QR text read by OCR itself if jsQR didn't catch it
+      if (!qrData.qrCode) {
+        const mW = clean.match(/(W-\d{4,7}-\d{3,6}-\d{6})/i);
+        if (mW) Object.assign(qrData, parseWeighbillQr([mW[1]]));
+      }
+
+      const billMatch = clean.match(/เลขที่(?!\s*ชั่ง)[\s:.\-_|]{0,12}(\d{2,6})/);
+      const sampleMatch = clean.match(/(D\d+\s*ตัวอย่าง\s*\d{3,7})/i);
+      const weighMatch = clean.match(/เลขที่ชั่งเข้า[\s:.\-_|]{0,12}([\d.]{4,8})/);
+      const farmerMatch = clean.match(/ทะเบียนชาวไร่[\s:.\-_|]{0,12}(\d{1,6})/);
+      const ownerMatch = clean.match(/เจ้าของอ้อย[\s:.\-_|]{0,12}([ก-๙\s.]{3,40}?)(?=\s*ทะเบียน|\s*หัวหน้า|\d|$)/);
       const plate = extractLicensePlate(clean);
       const times = [...clean.matchAll(/(\d{2}:\d{2}:\d{2})/g)].map(m => m[1]);
       const { gross, tare, net } = extractValidWeights(clean);
       const { caneType, caneCode } = extractCaneTypeAndCode(clean);
-      const qrMatch = clean.match(/(W-\d{6}-\d{5}-\d{6})/i);
-      const dateIso = extractThaiDateIso(clean);
+      const dateIso = qrData.date || extractThaiDateIso(clean);
+
+      const cleanWeighIn = qrData.weighInNo
+        || (weighMatch ? weighMatch[1].replace(/\./g, '') : '');
+      const cleanOwner = ownerMatch
+        ? ownerMatch[1].replace(/\.{2,}/g, ' ').replace(/\s+/g, ' ').trim()
+        : '';
 
       return {
-        billNo: billMatch ? billMatch[1] : '',
-        sampleNo: sampleMatch ? sampleMatch[1] : '',
+        billNo: qrData.billNo || (billMatch ? String(parseInt(billMatch[1], 10)) : ''),
+        sampleNo: sampleMatch ? sampleMatch[1].replace(/\s+/g, ' ') : '',
         factory: 'บริษัท น้ำตาลสระบุรี จำกัด',
         date: dateIso,
-        owner: ownerMatch ? ownerMatch[1].trim() : 'สมชาติ หมวกเหล็ก',
-        farmerId: farmerMatch ? farmerMatch[1] : '51',
-        weighInNo: weighMatch ? weighMatch[1] : '',
+        owner: cleanOwner || 'สมชาติ หมวกเหล็ก',
+        farmerId: qrData.farmerId || (farmerMatch ? String(parseInt(farmerMatch[1], 10)) : '51'),
+        weighInNo: cleanWeighIn,
         plate: plate,
         timeIn: times[0] || '',
         timeOut: times[1] || '',
@@ -2633,10 +2750,9 @@
         grossWeight: gross,
         tareWeight: tare,
         netWeight: net,
-        qrCode: qrMatch ? qrMatch[1] : ''
+        qrCode: qrData.qrCode || ''
       };
     }
-
     function cropImageHalf(dataUrl, topRatio, bottomRatio, rotationDeg) {
       return new Promise((resolve, reject) => {
         const img = new Image();
@@ -2817,8 +2933,10 @@
           rawBox.classList.remove('hidden');
           rawText.textContent = `[โหมดภาษา: ${usedLang}]\n=== ใบที่ 1 (ด้านบน) ===\n${res1.data.text || '(ไม่พบข้อความ)'}\n\n=== ใบที่ 2 (ด้านล่าง) ===\n${res2.data.text || '(ไม่พบข้อความ)'}`;
 
-          const b1 = parseThaiBillText(res1.data.text || '');
-          const b2 = parseThaiBillText(res2.data.text || '');
+          const qrTop = await decodeQrCodesFromCanvas(topUrl, 0);
+          const qrBot = await decodeQrCodesFromCanvas(bottomUrl, 0);
+          const b1 = parseThaiBillText(res1.data.text || '', qrTop);
+          const b2 = parseThaiBillText(res2.data.text || '', qrBot);
           state.parsedQueue = [b1, b2];
           state.activeQueueIdx = 0;
           fillForm(b1);
@@ -2827,20 +2945,24 @@
             ? 'อ่านบิลคู่โหมดตัวเลขแล้ว กรุณาตรวจสอบชื่อ/แปลงก่อนบันทึก'
             : 'แยกอ่านบิลคู่ 2 ใบเรียบร้อย! กดสลับตรวจสอบแต่ละใบได้');
         } else {
+          statusText.textContent = 'กำลังสแกน QR Code บนใบชั่ง...';
+          const qrList = await decodeQrCodesFromCanvas(state.uploadedImageSrc, state.rotation);
           const fullUrl = await cropImageHalf(state.uploadedImageSrc, 0.0, 1.0, state.rotation);
           const { data: { text } } = await worker.recognize(fullUrl);
 
           rawBox.classList.remove('hidden');
-          rawText.textContent = `[โหมดภาษา: ${usedLang}]\n${text || '(ไม่พบข้อความที่อ่านได้ — ลองหมุนรูปหรือถ่ายให้ชัดขึ้น)'}`;
+          const qrInfo = qrList.length ? `\nQR ที่พบ: ${qrList.join(' | ')}` : '\nQR ที่พบ: (ไม่พบ)';
+          rawText.textContent = `[โหมดภาษา: ${usedLang}]${qrInfo}\n${text || '(ไม่พบข้อความที่อ่านได้ — ลองหมุนรูปหรือถ่ายให้ชัดขึ้น)'}`;
 
-          const parsed = parseThaiBillText(text || '');
+          const parsed = parseThaiBillText(text || '', qrList);
           state.parsedQueue = [];
           state.activeQueueIdx = -1;
           renderQueueButtons();
           fillForm(parsed);
-          showToast(usedLang === 'eng'
-            ? 'อ่านตัวเลขเรียบร้อย (โหมด ENG) กรุณาตรวจสอบก่อนบันทึก'
-            : 'อ่านข้อมูลจากรูปเรียบร้อย กรุณาตรวจสอบก่อนบันทึก');
+          const foundCount = [parsed.billNo, parsed.plate, parsed.grossWeight, parsed.tareWeight, parsed.netWeight].filter(Boolean).length;
+          showToast(foundCount >= 4
+            ? `อ่านข้อมูลบิลสำเร็จ (${foundCount}/5 ช่องหลัก) กรุณาตรวจสอบก่อนบันทึก`
+            : `อ่านได้บางส่วน (${foundCount}/5 ช่องหลัก) กรุณาดูข้อความดิบและเติมส่วนที่ขาด`);
         }
       } catch (err) {
         console.error('OCR failed:', err);
