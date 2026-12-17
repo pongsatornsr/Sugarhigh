@@ -6,13 +6,12 @@
   <meta name="theme-color" content="#0b2416" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ไร่อ้อยโปร" />
+  <meta name="apple-mobile-web-app-title" content="ไร่อ้อยเลิศชัย" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />
-  <title>ไร่อ้อยเลิศชัย — ระบบลงบิลและบัญชีอ้อย 
-</title>
+  <title>ไร่อ้อยเลิศชัย — ระบบลงบิลและบัญชีอ้อย</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -239,8 +238,8 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base font-extrabold tracking-tight text-emerald-950 whitespace-nowrap sm:text-lg">ไร่อ้อยโปร</h1>
-            <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 border border-amber-200/80 whitespace-nowrap">แบบ อ.๑</span>
+            <h1 class="text-base font-extrabold tracking-tight text-emerald-950 whitespace-nowrap sm:text-lg">ไร่อ้อยเลิศชัย</h1>
+            
           </div>
           <p class="hidden text-xs text-emerald-900/65 whitespace-nowrap lg:block">นายเลิศชัย ศรีสวัสดิ์โชคชัย</p>
         </div>
@@ -1865,7 +1864,7 @@ ${res2.data.text || '(ว่าง)'}`;
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `บัญชีลงอ้อย_ไร่อ้อยโปร_${new Date().toISOString().slice(0,10)}.csv`;
+      a.download = `บัญชีลงอ้อย_ไร่อ้อยเลิศชัย_${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว');

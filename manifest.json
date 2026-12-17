@@ -1,6 +1,6 @@
 {
-  "name": "ไร่อ้อยโปร — บันทึกบิลอ้อย แบบ อ.๑",
-  "short_name": "ไร่อ้อยโปร",
+  "name": "ไร่อ้อยเลิศชัย — บันทึกบิลอ้อย",
+  "short_name": "ไร่อ้อยเลิศชัย",
   "description": "ระบบลงบิลและบัญชีอ้อย (แบบ อ.๑) พร้อมสแกน OCR บิลคู่ และซิงก์ Google Sheets",
   "start_url": "./index.html",
   "display": "standalone",
