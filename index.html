@@ -628,7 +628,7 @@
       .depth-card { border-radius: 1.35rem; }
       .text-\[10px\], .text-\[11px\] { font-size: 12px !important; }
       .text-xs { font-size: 13px !important; }
-      body { padding-bottom: calc(env(safe-area-inset-bottom) + 100px) !important; }
+      body { padding-bottom: calc(env(safe-area-inset-bottom) + 64px) !important; }
       .action-bar { bottom: calc(env(safe-area-inset-bottom) + 78px); }
       input, select { min-height: 48px; }
       .grid > *, .flex > * { min-width: 0; }
@@ -821,6 +821,52 @@
         box-shadow: none !important;
       }
     }
+
+    /* === FLUSH EDGE-TO-EDGE TOP & BOTTOM (MOBILE + DESKTOP) === */
+    html, body {
+      margin: 0 !important;
+      padding-top: 0 !important;
+    }
+    body.clean-light header {
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      margin: 0 !important;
+      padding-top: env(safe-area-inset-top) !important;
+      padding-bottom: 0 !important;
+    }
+    body.clean-light .mobile-bottom-nav {
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      padding-top: 2px !important;
+      padding-bottom: env(safe-area-inset-bottom) !important;
+    }
+    body.clean-light .mobile-bottom-nav .nav-btn-m {
+      min-height: 48px !important;
+    }
+    @media (min-width: 768px) {
+      body.clean-light .glass-workspace-shell {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0.75rem !important;
+        min-height: 100vh !important;
+      }
+      body.clean-light .floating-pill-dock {
+        top: 0.75rem !important;
+        margin: 0.75rem 0 0.75rem 0.75rem !important;
+      }
+      body.clean-light .glass-main-frame {
+        border-radius: 0 !important;
+        border-top: none !important;
+        border-bottom: none !important;
+        border-right: none !important;
+        min-height: 100vh !important;
+      }
+    }
 </style>
   <script src="./assets/assets-config.js"></script>
 </head>
@@ -855,7 +901,7 @@
 
   <!-- Top Header -->
   <header class="sticky top-0 z-40 border-b border-emerald-950/10 bg-white/80 backdrop-blur-xl">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-1.5 sm:gap-3 sm:px-6 sm:py-2">
       <div class="flex items-center gap-3">
         <div class="icon-3d-wrap h-11 w-11 p-0.5">
           <img src="./assets/images/icon-3d-cane.webp" data-asset="iconCane" alt="ไร่อ้อยเลิศชัย" class="icon-3d-img h-10 w-10" />
@@ -886,7 +932,7 @@
     </div>
   </header>
 
-  <main class="mx-auto w-full max-w-7xl px-3.5 py-4 sm:px-6 sm:py-6">
+  <main class="mx-auto w-full max-w-7xl px-3 py-2.5 sm:px-6 sm:py-4">
 
     <!-- ==================== VIEW 1: DASHBOARD ==================== -->
     <section id="view-dashboard" class="view-panel space-y-4">
