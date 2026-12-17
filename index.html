@@ -589,7 +589,9 @@
               </div>
               <div class="col-span-2">
                 <label class="block text-xs font-semibold text-emerald-900/80 mb-1">ทะเบียนรถ *</label>
-                <input id="f_plate" required placeholder="เช่น พบ-85-0675" class="w-full rounded-xl border border-emerald-950/15 px-3 py-2 text-sm font-bold text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200" />
+                <input id="f_plate" list="plateSuggestions" required placeholder="เช่น 85-0675 (ใส่แค่เลข)" class="w-full rounded-xl border border-emerald-950/15 px-3 py-2 text-sm font-bold text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200" />
+                <datalist id="plateSuggestions"></datalist>
+                <div id="plateQuickPills" class="mt-1.5 flex flex-wrap gap-1"></div>
               </div>
             </div>
 
@@ -936,7 +938,7 @@
         owner: 'สมชาติ หมวกเหล็ก',
         farmerId: '51',
         weighInNo: '9616',
-        plate: 'พบ-85-0675',
+        plate: '85-0675',
         timeIn: '00:48:26',
         timeOut: '03:32:43',
         caneType: 'อ้อยสด',
@@ -959,7 +961,7 @@
         owner: 'สมชาติ หมวกเหล็ก',
         farmerId: '51',
         weighInNo: '1590',
-        plate: 'สบ-85-4797',
+        plate: '85-4797',
         timeIn: '00:49:07',
         timeOut: '03:33:12',
         caneType: 'อ้อยสด',
@@ -981,9 +983,9 @@
       { id: 'rate-3', owner: 'สมชาติ หมวกเหล็ก', plotName: 'แปลง C (ไกล/ขึ้นเนิน)', distanceKm: 24, cutFee: 380, haulFee: 0 }
     ];
 
-    const STORAGE_KEY = 'raioi_pro_bills_v2';
-    const SETTINGS_KEY = 'raioi_pro_settings_v2';
-    const RATES_KEY = 'raioi_pro_rates_v2';
+    const STORAGE_KEY = 'raioi_pro_bills_v3';
+    const SETTINGS_KEY = 'raioi_pro_settings_v3';
+    const RATES_KEY = 'raioi_pro_rates_v3';
     const GAS_URL_KEY = 'raioi_pro_gas_url_v1';
 
     let state = {
@@ -1694,27 +1696,44 @@
 
     // ==================== REAL CLIENT-SIDE OCR PARSER ====================
     function extractLicensePlate(rawText) {
-      // Normalize OCR punctuation/dashes commonly found on dot-matrix forms
       const normalized = rawText
         .replace(/[–—−_]/g, '-')
         .replace(/[\u200B-\u200D\uFEFF]/g, '');
 
-      // Strategy 1: Anchor directly after label "ทะเบียนรถ" (ignoring dotted lines like ทะเบียนรถ.....พบ-85-0675)
-      const labelMatch = normalized.match(/ทะเบียน\s*รถ[.:\-\s|_]{0,12}([\d]?[ก-ฮ]{1,3}[\s\-._:]*\d{2,3}[\s\-._:]*\d{3,4}|\d{2}[\s\-._:]*\d{4})/);
-      if (labelMatch && labelMatch[1]) {
-        return formatPlateString(labelMatch[1]);
+      // Strategy 0: Match exact digits against known truck plates already saved (only 5 trucks!)
+      const knownPlates = [...new Set(state.bills.map(b => (b.plate || '').trim()).filter(Boolean))];
+      for (const kp of knownPlates) {
+        const digitsOnly = kp.replace(/\D/g, '');
+        if (digitsOnly.length >= 6) {
+          const pat = digitsOnly.slice(-6, -4) + '[\s\-._:]{0,3}' + digitsOnly.slice(-4);
+          if (new RegExp(pat).test(normalized)) {
+            return `${digitsOnly.slice(-6, -4)}-${digitsOnly.slice(-4)}`;
+          }
+        } else if (digitsOnly.length === 4) {
+          if (new RegExp('\\b' + digitsOnly + '\\b').test(normalized)) {
+            return digitsOnly;
+          }
+        }
       }
 
-      // Strategy 2: Commercial truck format anywhere (e.g. พบ-85-0675, สบ 85 4797, พบ.85-0675)
-      const truckMatch = normalized.match(/([ก-ฮ]{1,3})[\s\-._:]{0,4}(\d{2})[\s\-._:]{0,4}(\d{4})/);
-      if (truckMatch) {
-        return `${truckMatch[1]}-${truckMatch[2]}-${truckMatch[3]}`;
+      // Strategy 1: Digits right after "ทะเบียนรถ" (ignores Thai prefix letters completely)
+      const labelMatch = normalized.match(/ทะเบียน\s*รถ[^\d]{0,18}(\d{2})[\s\-._:]{0,3}(\d{4})/);
+      if (labelMatch) {
+        return `${labelMatch[1]}-${labelMatch[2]}`;
       }
 
-      // Strategy 3: General Thai plate format (e.g. 1กข-1234 or 70-1234)
-      const stdMatch = normalized.match(/(\d?[ก-ฮ]{2}|\d{2})[\s\-._:]{0,3}(\d{4})/);
-      if (stdMatch) {
-        return `${stdMatch[1]}-${stdMatch[2]}`;
+      // Strategy 2: Any commercial numeric plate format XX-XXXX (e.g. 85-0675, 85 4797)
+      const numericMatches = [...normalized.matchAll(/(?<!\d)(\d{2})[\s\-._:]{1,2}(\d{4})(?!\d)/g)];
+      if (numericMatches.length) {
+        return `${numericMatches[0][1]}-${numericMatches[0][2]}`;
+      }
+
+      // Strategy 3: 4-digit tail matching a known plate
+      for (const kp of knownPlates) {
+        const tail4 = kp.replace(/\D/g, '').slice(-4);
+        if (tail4.length === 4 && new RegExp('\\b' + tail4 + '\\b').test(normalized)) {
+          return kp;
+        }
       }
 
       return '';
@@ -1722,46 +1741,105 @@
 
     function formatPlateString(str) {
       const cleaned = str.replace(/[\s._:]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
-      const m3 = cleaned.match(/^([\d]?[ก-ฮ]{1,3})-?(\d{2})-?(\d{4})$/);
-      if (m3) return `${m3[1]}-${m3[2]}-${m3[3]}`;
+      const m2 = cleaned.match(/(\d{2})-?(\d{4})$/);
+      if (m2) return `${m2[1]}-${m2[2]}`;
       return cleaned;
+    }
+
+    function extractThaiDateIso(clean) {
+      const monthMap = {
+        'มกราคม': '01', 'ม.ค.': '01', 'กุมภาพันธ์': '02', 'ก.พ.': '02',
+        'มีนาคม': '03', 'มี.ค.': '03', 'เมษายน': '04', 'เม.ย.': '04',
+        'พฤษภาคม': '05', 'พ.ค.': '05', 'มิถุนายน': '06', 'มิ.ย.': '06',
+        'กรกฎาคม': '07', 'ก.ค.': '07', 'สิงหาคม': '08', 'ส.ค.': '08',
+        'กันยายน': '09', 'ก.ย.': '09', 'ตุลาคม': '10', 'ต.ค.': '10',
+        'พฤศจิกายน': '11', 'พ.ย.': '11', 'ธันวาคม': '12', 'ธ.ค.': '12'
+      };
+      const m = clean.match(/(\d{1,2})\s*(มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม|ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\s*(25\d{2})/);
+      if (m) {
+        const dd = m[1].padStart(2, '0');
+        const mm = monthMap[m[2]] || '01';
+        const yyyy = String(Number(m[3]) - 543);
+        return `${yyyy}-${mm}-${dd}`;
+      }
+      return '2026-12-17';
+    }
+
+    function extractCaneTypeAndCode(clean) {
+      // Priority 1: Check explicit 3-digit cane code printed in the middle box (most reliable on แบบ อ.๑)
+      if (/008\s*.*(ท่อนสด|อ้อยสด|สด)/i.test(clean) || /(ท่อนสด|อ้อยท่อนสด)/i.test(clean)) {
+        return { caneType: 'อ้อยสด', caneCode: '008 อ้อยท่อนสด' };
+      }
+      if (/009\s*.*(ไฟไหม้|เผา)/i.test(clean) || /(ท่อนไฟไหม้|อ้อยไฟไหม้|อ้อยท่อนไฟไหม้)/i.test(clean)) {
+        return { caneType: 'อ้อยที่ถูกเผา', caneCode: '009 อ้อยท่อนไฟไหม้' };
+      }
+      // Priority 2: Check for an actual checkmark character right before the checkbox label
+      if (/[✓✔☑xXvV\/]\s*อ้อยที่ถูกเผา/.test(clean)) {
+        return { caneType: 'อ้อยที่ถูกเผา', caneCode: 'อ้อยที่ถูกเผา' };
+      }
+      if (/[✓✔☑xXvV\/]\s*(อ้อยสด|ออยสด|อ้อยสต)/.test(clean)) {
+        return { caneType: 'อ้อยสด', caneCode: '008 อ้อยท่อนสด' };
+      }
+      // Safe default: NEVER assume burned just because the printed form lists the label "อ้อยที่ถูกเผา"
+      return { caneType: 'อ้อยสด', caneCode: '008 อ้อยท่อนสด' };
+    }
+
+    function extractValidWeights(clean) {
+      // Normalize commas or spaces accidentally placed inside decimals (e.g. 33,560 -> 33.560)
+      const normalized = clean.replace(/(\d{1,2})[,](\d{3})(?!\d)/g, '$1.$2');
+      const nums = [...normalized.matchAll(/(\d{1,2}\.\d{3})/g)]
+        .map(m => parseFloat(m[1]))
+        .filter(n => n > 0.5 && n < 80);
+
+      // Search for a mathematically consistent triplet: gross - tare ≈ net
+      for (let i = 0; i < nums.length; i++) {
+        for (let j = 0; j < nums.length; j++) {
+          if (i === j || nums[i] <= nums[j]) continue;
+          for (let k = 0; k < nums.length; k++) {
+            if (k === i || k === j) continue;
+            if (Math.abs((nums[i] - nums[j]) - nums[k]) < 0.02) {
+              return { gross: nums[i], tare: nums[j], net: nums[k] };
+            }
+          }
+        }
+      }
+
+      if (nums.length >= 3) return { gross: nums[0], tare: nums[1], net: nums[2] };
+      if (nums.length === 2) {
+        const gross = Math.max(nums[0], nums[1]);
+        const tare = Math.min(nums[0], nums[1]);
+        return { gross, tare, net: Number((gross - tare).toFixed(3)) };
+      }
+      return { gross: undefined, tare: undefined, net: undefined };
     }
 
     function parseThaiBillText(text) {
       const clean = text.replace(/\s+/g, ' ');
-      const billMatch = clean.match(/เลขที่\s*[:.\-_]{0,5}\s*(\d{3,6})/);
+      const billMatch = clean.match(/เลขที่\s*[:.\-_]{0,6}\s*(\d{3,6})/);
       const sampleMatch = clean.match(/(D\d+\s*ตัวอย่าง\s*\d+)/i);
-      const weighMatch = clean.match(/เลขที่ชั่งเข้า\s*[:.\-_]{0,6}\s*(\d{3,6})/);
-      const farmerMatch = clean.match(/ทะเบียนชาวไร่\s*[:.\-_]{0,6}\s*(\d{1,6})/);
+      const weighMatch = clean.match(/เลขที่ชั่งเข้า\s*[:.\-_]{0,8}\s*(\d{3,6})/);
+      const farmerMatch = clean.match(/ทะเบียนชาวไร่\s*[:.\-_]{0,8}\s*(\d{1,6})/);
+      const ownerMatch = clean.match(/เจ้าของอ้อย\s*[:.\-_]{0,8}\s*([ก-๙\s]{3,40}?)(?=\s*ทะเบียน|\s*หัวหน้า|\d|$)/);
       const plate = extractLicensePlate(clean);
       const times = [...clean.matchAll(/(\d{2}:\d{2}:\d{2})/g)].map(m => m[1]);
-      const weights = [...clean.matchAll(/(\d{1,2}\.\d{3})/g)].map(m => parseFloat(m[1]));
-
-      let gross = weights[0], tare = weights[1], net = weights[2];
-      if (weights.length >= 3) {
-        gross = weights[0]; tare = weights[1]; net = weights[2];
-      } else if (weights.length === 2) {
-        gross = Math.max(weights[0], weights[1]);
-        tare = Math.min(weights[0], weights[1]);
-        net = Number((gross - tare).toFixed(3));
-      }
-
+      const { gross, tare, net } = extractValidWeights(clean);
+      const { caneType, caneCode } = extractCaneTypeAndCode(clean);
       const qrMatch = clean.match(/(W-\d{6}-\d{5}-\d{6})/i);
-      const isBurned = clean.includes('ถูกเผา') && !clean.includes('อ้อยสด');
+      const dateIso = extractThaiDateIso(clean);
 
       return {
         billNo: billMatch ? billMatch[1] : '',
         sampleNo: sampleMatch ? sampleMatch[1] : '',
         factory: 'บริษัท น้ำตาลสระบุรี จำกัด',
-        date: '2026-12-17',
-        owner: 'สมชาติ หมวกเหล็ก',
+        date: dateIso,
+        owner: ownerMatch ? ownerMatch[1].trim() : 'สมชาติ หมวกเหล็ก',
         farmerId: farmerMatch ? farmerMatch[1] : '51',
         weighInNo: weighMatch ? weighMatch[1] : '',
         plate: plate,
         timeIn: times[0] || '',
         timeOut: times[1] || '',
-        caneType: isBurned ? 'อ้อยที่ถูกเผา' : 'อ้อยสด',
-        caneCode: '008 อ้อยท่อนสด',
+        caneType,
+        caneCode,
         grossWeight: gross,
         tareWeight: tare,
         netWeight: net,
@@ -1788,8 +1866,29 @@
           const outCanvas = document.createElement('canvas');
           outCanvas.width = fullCanvas.width;
           outCanvas.height = Math.max(1, sh);
-          outCanvas.getContext('2d').drawImage(fullCanvas, 0, sy, fullCanvas.width, sh, 0, 0, fullCanvas.width, sh);
-          resolve(outCanvas.toDataURL('image/jpeg', 0.92));
+          // Upscale slightly if narrow so dot-matrix Thai glyphs are crisp for OCR
+          const scale = fullCanvas.width < 1600 ? Math.min(2, 1600 / fullCanvas.width) : (fullCanvas.width > 2400 ? 2400 / fullCanvas.width : 1);
+          outCanvas.width = Math.max(1, Math.round(fullCanvas.width * scale));
+          outCanvas.height = Math.max(1, Math.round(sh * scale));
+          const octx = outCanvas.getContext('2d');
+          octx.drawImage(fullCanvas, 0, sy, fullCanvas.width, sh, 0, 0, outCanvas.width, outCanvas.height);
+
+          // High-contrast grayscale stretch to separate faint dot-matrix ink from paper shadows
+          try {
+            const imgData = octx.getImageData(0, 0, outCanvas.width, outCanvas.height);
+            const d = imgData.data;
+            const contrast = 1.45;
+            const intercept = 128 * (1 - contrast);
+            for (let i = 0; i < d.length; i += 4) {
+              const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              let v = gray * contrast + intercept;
+              v = v < 0 ? 0 : (v > 255 ? 255 : v);
+              d[i] = d[i + 1] = d[i + 2] = v;
+            }
+            octx.putImageData(imgData, 0, 0);
+          } catch (e) {}
+
+          resolve(outCanvas.toDataURL('image/png'));
         };
         img.onerror = reject;
         img.src = dataUrl;
@@ -1860,6 +1959,7 @@
             }
           }
         });
+        await worker.setParameters({ user_defined_dpi: '300' });
 
         if (state.ocrMode === 'pair') {
           const topUrl = await cropImageHalf(state.uploadedImageSrc, 0.0, 0.53, state.rotation);
@@ -1966,9 +2066,26 @@ ${res2.data.text || '(ว่าง)'}`;
     // ==================== RATES MANAGER (PER CLIENT & PLOT) ====================
     function refreshPlotSuggestions() {
       const dl = document.getElementById('plotSuggestions');
-      if (!dl) return;
-      const plots = [...new Set(state.bills.map(b => (b.plotName || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
-      dl.innerHTML = plots.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+      if (dl) {
+        const plots = [...new Set(state.bills.map(b => (b.plotName || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
+        dl.innerHTML = plots.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+      }
+      const pdl = document.getElementById('plateSuggestions');
+      const pills = document.getElementById('plateQuickPills');
+      const plates = [...new Set(state.bills.map(b => (b.plate || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
+      if (pdl) {
+        pdl.innerHTML = plates.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+      }
+      if (pills) {
+        pills.innerHTML = plates.slice(0, 6).map(p =>
+          `<button type="button" data-quick-plate="${escapeHtml(p)}" class="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-900 hover:bg-emerald-100">${escapeHtml(p)}</button>`
+        ).join('');
+        pills.querySelectorAll('[data-quick-plate]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('f_plate').value = btn.dataset.quickPlate;
+          });
+        });
+      }
     }
 
     function tryAutoFillRate() {
