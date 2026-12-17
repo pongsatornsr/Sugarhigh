@@ -628,7 +628,7 @@
       .depth-card { border-radius: 1.35rem; }
       .text-\[10px\], .text-\[11px\] { font-size: 12px !important; }
       .text-xs { font-size: 13px !important; }
-      body { padding-bottom: calc(env(safe-area-inset-bottom) + 64px) !important; }
+      body { padding-bottom: max(calc(env(safe-area-inset-bottom) + 34px), 52px) !important; }
       .action-bar { bottom: calc(env(safe-area-inset-bottom) + 78px); }
       input, select { min-height: 48px; }
       .grid > *, .flex > * { min-width: 0; }
@@ -832,7 +832,7 @@
       left: 0 !important;
       right: 0 !important;
       margin: 0 !important;
-      padding-top: env(safe-area-inset-top) !important;
+      padding-top: max(calc(env(safe-area-inset-top) - 10px), 2px) !important;
       padding-bottom: 0 !important;
     }
     body.clean-light .mobile-bottom-nav {
@@ -842,10 +842,12 @@
       margin: 0 !important;
       border-radius: 0 !important;
       padding-top: 2px !important;
-      padding-bottom: env(safe-area-inset-bottom) !important;
+      padding-bottom: max(calc(env(safe-area-inset-bottom) - 20px), 4px) !important;
     }
     body.clean-light .mobile-bottom-nav .nav-btn-m {
-      min-height: 48px !important;
+      min-height: 44px !important;
+      padding-top: 2px !important;
+      padding-bottom: 2px !important;
     }
     @media (min-width: 768px) {
       body.clean-light .glass-workspace-shell {
@@ -901,7 +903,7 @@
 
   <!-- Top Header -->
   <header class="sticky top-0 z-40 border-b border-emerald-950/10 bg-white/80 backdrop-blur-xl">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-1.5 sm:gap-3 sm:px-6 sm:py-2">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 pt-0 pb-1.5 sm:gap-3 sm:px-6 sm:py-2">
       <div class="flex items-center gap-3">
         <div class="icon-3d-wrap h-11 w-11 p-0.5">
           <img src="./assets/images/icon-3d-cane.webp" data-asset="iconCane" alt="ไร่อ้อยเลิศชัย" class="icon-3d-img h-10 w-10" />
