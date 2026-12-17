@@ -1693,13 +1693,47 @@
     }
 
     // ==================== REAL CLIENT-SIDE OCR PARSER ====================
+    function extractLicensePlate(rawText) {
+      // Normalize OCR punctuation/dashes commonly found on dot-matrix forms
+      const normalized = rawText
+        .replace(/[–—−_]/g, '-')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '');
+
+      // Strategy 1: Anchor directly after label "ทะเบียนรถ" (ignoring dotted lines like ทะเบียนรถ.....พบ-85-0675)
+      const labelMatch = normalized.match(/ทะเบียน\s*รถ[.:\-\s|_]{0,12}([\d]?[ก-ฮ]{1,3}[\s\-._:]*\d{2,3}[\s\-._:]*\d{3,4}|\d{2}[\s\-._:]*\d{4})/);
+      if (labelMatch && labelMatch[1]) {
+        return formatPlateString(labelMatch[1]);
+      }
+
+      // Strategy 2: Commercial truck format anywhere (e.g. พบ-85-0675, สบ 85 4797, พบ.85-0675)
+      const truckMatch = normalized.match(/([ก-ฮ]{1,3})[\s\-._:]{0,4}(\d{2})[\s\-._:]{0,4}(\d{4})/);
+      if (truckMatch) {
+        return `${truckMatch[1]}-${truckMatch[2]}-${truckMatch[3]}`;
+      }
+
+      // Strategy 3: General Thai plate format (e.g. 1กข-1234 or 70-1234)
+      const stdMatch = normalized.match(/(\d?[ก-ฮ]{2}|\d{2})[\s\-._:]{0,3}(\d{4})/);
+      if (stdMatch) {
+        return `${stdMatch[1]}-${stdMatch[2]}`;
+      }
+
+      return '';
+    }
+
+    function formatPlateString(str) {
+      const cleaned = str.replace(/[\s._:]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+      const m3 = cleaned.match(/^([\d]?[ก-ฮ]{1,3})-?(\d{2})-?(\d{4})$/);
+      if (m3) return `${m3[1]}-${m3[2]}-${m3[3]}`;
+      return cleaned;
+    }
+
     function parseThaiBillText(text) {
       const clean = text.replace(/\s+/g, ' ');
-      const billMatch = clean.match(/เลขที่\s*[:.]?\s*(\d{3,6})/);
+      const billMatch = clean.match(/เลขที่\s*[:.\-_]{0,5}\s*(\d{3,6})/);
       const sampleMatch = clean.match(/(D\d+\s*ตัวอย่าง\s*\d+)/i);
-      const weighMatch = clean.match(/เลขที่ชั่งเข้า\s*[:.]?\s*(\d{3,6})/);
-      const farmerMatch = clean.match(/ทะเบียนชาวไร่\s*[:.]?\s*(\d{1,6})/);
-      const plateMatch = clean.match(/([ก-ฮ]{2,3}[-\s]?\d{2}[-\s]?\d{4})/);
+      const weighMatch = clean.match(/เลขที่ชั่งเข้า\s*[:.\-_]{0,6}\s*(\d{3,6})/);
+      const farmerMatch = clean.match(/ทะเบียนชาวไร่\s*[:.\-_]{0,6}\s*(\d{1,6})/);
+      const plate = extractLicensePlate(clean);
       const times = [...clean.matchAll(/(\d{2}:\d{2}:\d{2})/g)].map(m => m[1]);
       const weights = [...clean.matchAll(/(\d{1,2}\.\d{3})/g)].map(m => parseFloat(m[1]));
 
@@ -1723,7 +1757,7 @@
         owner: 'สมชาติ หมวกเหล็ก',
         farmerId: farmerMatch ? farmerMatch[1] : '51',
         weighInNo: weighMatch ? weighMatch[1] : '',
-        plate: plateMatch ? plateMatch[1].replace(/\s+/g, '-') : '',
+        plate: plate,
         timeIn: times[0] || '',
         timeOut: times[1] || '',
         caneType: isBurned ? 'อ้อยที่ถูกเผา' : 'อ้อยสด',
