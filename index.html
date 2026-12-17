@@ -207,6 +207,11 @@
       body { padding-bottom: calc(env(safe-area-inset-bottom) + 86px); }
     }
 
+    body{overflow-wrap:anywhere}
+    input,select,textarea,button,pre,code{overflow-wrap:normal}
+    .tabular-nums{white-space:nowrap;overflow-wrap:normal}
+    #parsedQueueButtons button{max-width:100%;text-align:left}
+    #toast>div{max-width:100%}
     .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}
     .step-dot{display:inline-flex;height:26px;width:26px;align-items:center;justify-content:center;border-radius:99px;background:#16a34a;color:#fff;font-size:13px;font-weight:800}
     .action-bar{position:sticky;bottom:0;margin:0 -1rem -1rem;padding:.75rem 1rem;background:rgba(255,255,255,.97);border-top:1px solid rgba(11,36,22,.1);border-radius:0 0 1rem 1rem;z-index:20}
@@ -218,6 +223,7 @@
       body{padding-bottom:calc(env(safe-area-inset-bottom) + 100px)!important}
       .action-bar{bottom:calc(env(safe-area-inset-bottom) + 78px)}
       input,select{min-height:48px}
+      .grid>*,.flex>*{min-width:0}
     }
   </style>
 </head>
@@ -288,8 +294,8 @@
             <span id="heroFreshBadge" class="rounded-full border border-emerald-400/30 bg-emerald-500/25 px-3 py-1 text-xs font-bold text-emerald-100">อ้อยสด 100%</span>
           </div>
           <div class="grid grid-cols-2 gap-3">
-            <div><div class="text-xs text-emerald-100/80">อ้อยสุทธิ (ตัน)</div><div id="heroTotalNet" class="text-2xl font-extrabold tabular-nums sm:text-4xl">0.000</div></div>
-            <div class="text-right"><div class="text-xs text-emerald-100/80">รายได้ค่าตัด+บรรทุก</div><div id="heroEstRevenue" class="text-2xl font-extrabold text-amber-300 tabular-nums sm:text-4xl">฿0</div></div>
+            <div><div class="text-xs text-emerald-100/80">อ้อยสุทธิ (ตัน)</div><div id="heroTotalNet" class="text-[clamp(1.25rem,6vw,1.75rem)] font-extrabold tabular-nums sm:text-4xl">0.000</div></div>
+            <div class="text-right"><div class="text-xs text-emerald-100/80">รายได้ค่าตัด+บรรทุก</div><div id="heroEstRevenue" class="text-[clamp(1.25rem,6vw,1.75rem)] font-extrabold text-amber-300 tabular-nums sm:text-4xl">฿0</div></div>
           </div>
           <div class="grid grid-cols-3 gap-2 rounded-xl bg-black/25 p-3 text-center">
             <div><div id="heroTrips" class="text-base font-bold tabular-nums">0</div><div class="text-xs text-emerald-100/80">จำนวนบิล</div></div>
@@ -365,10 +371,10 @@
           <div class="flex items-center gap-2"><span class="step-dot">1</span><h3 class="text-base font-extrabold text-emerald-950">ถ่ายรูปบิล <span class="text-sm font-normal text-slate-500">(ข้ามได้)</span></h3></div>
           <!-- Single vs 2-bill continuous stacked mode toggle -->
             <div class="flex items-center justify-between gap-2 rounded-xl border border-emerald-950/10 bg-white p-1.5 shadow-sm">
-              <button type="button" id="btnModeSingle" data-ocr-mode="single" class="flex-1 rounded-lg bg-emerald-600 px-3 py-3 text-sm font-bold text-white shadow-sm transition">
+              <button type="button" id="btnModeSingle" data-ocr-mode="single" class="flex-1 rounded-lg bg-emerald-600 px-2 py-3 text-[13px] leading-tight font-bold text-white shadow-sm transition">
                 บิลใบเดียว
               </button>
-              <button type="button" id="btnModePair" data-ocr-mode="pair" class="flex-1 rounded-lg px-3 py-3 text-sm font-bold text-emerald-950/70 hover:bg-emerald-50 transition">
+              <button type="button" id="btnModePair" data-ocr-mode="pair" class="flex-1 rounded-lg px-2 py-3 text-[13px] leading-tight font-bold text-emerald-950/70 hover:bg-emerald-50 transition">
                 บิลคู่ (2 ใบ บน–ล่าง)
               </button>
             </div>
@@ -419,7 +425,7 @@
         </div>
 
         <form id="ocrForm" class="depth-card space-y-4 rounded-2xl p-4 lg:col-span-7">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2"><span class="step-dot">2</span><h3 class="text-base font-extrabold text-emerald-950">ตรวจสอบและบันทึก</h3></div>
             <span id="weightCheckBadge" class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600"><i data-lucide="info" class="h-3.5 w-3.5"></i>รอตรวจสอบน้ำหนัก</span>
           </div>
@@ -663,7 +669,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="pointer-events-none fixed bottom-40 left-1/2 z-[60] -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-300 md:bottom-6">
+  <div id="toast" class="pointer-events-none fixed bottom-40 left-1/2 z-[60] flex w-[92vw] max-w-md -translate-x-1/2 justify-center translate-y-4 opacity-0 transition-all duration-300 md:bottom-6">
     <div class="flex items-center gap-2 rounded-2xl bg-emerald-950 px-4 py-3 text-sm font-semibold text-white shadow-2xl border border-emerald-400/30">
       <i data-lucide="check-circle" class="h-4 w-4 text-emerald-400"></i>
       <span id="toastMsg">บันทึกสำเร็จ</span>
@@ -1290,8 +1296,8 @@
         const avgDur = t.durations.length ? t.durations.reduce((a, b) => a + b, 0) / t.durations.length : null;
         return `
           <div class="depth-card depth-card-hover rounded-3xl p-5 space-y-4">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex min-w-0 items-center gap-3">
                 <div class="icon-3d-amber flex h-12 w-12 items-center justify-center rounded-2xl text-white">
                   <i data-lucide="truck" class="h-6 w-6"></i>
                 </div>
@@ -1300,7 +1306,7 @@
                   <p class="text-xs text-emerald-900/60">ส่งเข้าโรงงานแล้ว ${t.trips} เที่ยว</p>
                 </div>
               </div>
-              <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">พร้อมใช้งาน</span>
+              <span class="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">พร้อมใช้งาน</span>
             </div>
 
             <div class="grid grid-cols-2 gap-3 text-sm">
@@ -1314,7 +1320,7 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-between border-t border-emerald-950/10 pt-3 text-xs text-slate-600">
+            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-emerald-950/10 pt-3 text-xs text-slate-600">
               <span>น้ำหนักรถเปล่าเฉลี่ย: <strong class="tabular-nums text-slate-900">${fmtTon(avgTare)} ตัน</strong></span>
               <span>เวลาคิวเฉลี่ย: <strong class="text-emerald-800">${formatDuration(avgDur)}</strong></span>
             </div>
@@ -1822,7 +1828,7 @@ ${res2.data.text || '(ว่าง)'}`;
         const active = idx === state.activeQueueIdx;
         const label = item.billNo ? `บิล #${escapeHtml(item.billNo)}` : `ใบที่ ${idx + 1} (${idx === 0 ? 'บน' : 'ล่าง'})`;
         return `
-          <button type="button" data-queue-idx="${idx}" class="rounded-xl border px-3 py-3 text-sm font-bold shadow-sm transition ${active ? 'border-amber-600 bg-amber-500 text-white' : 'border-amber-300 bg-white text-amber-900 hover:bg-amber-100'}">
+          <button type="button" data-queue-idx="${idx}" class="rounded-xl border px-2 py-3 text-[13px] leading-tight font-bold shadow-sm transition ${active ? 'border-amber-600 bg-amber-500 text-white' : 'border-amber-300 bg-white text-amber-900 hover:bg-amber-100'}">
             ${label} ${item.plate ? '• ' + escapeHtml(item.plate) : ''} ${item.netWeight ? '(' + fmtTon(item.netWeight) + ' ต.)' : ''}
           </button>
         `;
@@ -2058,12 +2064,12 @@ ${res2.data.text || '(ว่าง)'}`;
         const bPair = document.getElementById('btnModePair');
         const guide = document.getElementById('pairSplitGuide');
         if (mode === 'pair') {
-          bPair.className = 'flex-1 rounded-lg bg-amber-500 px-3 py-3 text-sm font-bold text-white shadow-sm transition';
-          bSingle.className = 'flex-1 rounded-lg px-3 py-3 text-sm font-bold text-emerald-950/70 hover:bg-emerald-50 transition';
+          bPair.className = 'flex-1 rounded-lg bg-amber-500 px-2 py-3 text-[13px] leading-tight font-bold text-white shadow-sm transition';
+          bSingle.className = 'flex-1 rounded-lg px-2 py-3 text-[13px] leading-tight font-bold text-emerald-950/70 hover:bg-emerald-50 transition';
           if (guide) guide.classList.remove('hidden');
         } else {
-          bSingle.className = 'flex-1 rounded-lg bg-emerald-600 px-3 py-3 text-sm font-bold text-white shadow-sm transition';
-          bPair.className = 'flex-1 rounded-lg px-3 py-3 text-sm font-bold text-emerald-950/70 hover:bg-emerald-50 transition';
+          bSingle.className = 'flex-1 rounded-lg bg-emerald-600 px-2 py-3 text-[13px] leading-tight font-bold text-white shadow-sm transition';
+          bPair.className = 'flex-1 rounded-lg px-2 py-3 text-[13px] leading-tight font-bold text-emerald-950/70 hover:bg-emerald-50 transition';
           if (guide) guide.classList.add('hidden');
         }
       };

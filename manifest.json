@@ -4,7 +4,7 @@
   "description": "ระบบลงบิลและบัญชีอ้อย (แบบ อ.๑) พร้อมสแกน OCR บิลคู่ และซิงก์ Google Sheets",
   "start_url": "./index.html",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#0b2416",
   "theme_color": "#0b2416",
   "lang": "th",
@@ -27,5 +27,7 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "./index.html",
+  "scope": "./"
 }
