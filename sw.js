@@ -1,5 +1,5 @@
-const CACHE_NAME = 'raioi-pro-v6';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'raioi-pro-v8';
+const ASSETS = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
