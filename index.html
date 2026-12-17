@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#07120c" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="ไร่อ้อยเลิศชัย" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
@@ -65,27 +65,69 @@
       position: relative;
     }
 
-    /* Full-bleed atmospheric sugarcane plantation backdrop */
+    /* Full-bleed crisp sugarcane plantation backdrop (edge-to-edge under iPhone notch & home bar) */
     .cane-scene-bg {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      height: 100lvh;
+      min-height: -webkit-fill-available;
       z-index: 0;
       background-color: #0b1911;
       background-image: var(--bg-sugarcane-url, url("./assets/images/bg-sugarcane.jpg"));
       background-size: cover;
       background-position: center 42%;
       background-repeat: no-repeat;
-      transform: scale(1.02);
+      transform: none;
+    }
+    @media (max-width: 767px), (orientation: portrait) {
+      .cane-scene-bg {
+        background-image: var(--bg-sugarcane-url, url("./assets/images/bg-sugarcane-mobile.jpg"));
+        background-position: center top;
+      }
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        scrollbar-width: none;
+      }
+      html::-webkit-scrollbar,
+      body::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+      }
+      .glass-workspace-shell,
+      .glass-main-frame {
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: none !important;
+      }
     }
     .cane-scene-overlay {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      height: 100lvh;
       z-index: 1;
       pointer-events: none;
       background:
-        radial-gradient(ellipse 58% 52% at 88% 76%, rgba(245, 158, 11, 0.20), transparent 70%),
-        radial-gradient(ellipse 46% 42% at 14% 16%, rgba(16, 185, 129, 0.10), transparent 68%),
-        linear-gradient(180deg, rgba(6, 14, 10, 0.18) 0%, rgba(6, 14, 10, 0.12) 48%, rgba(5, 12, 8, 0.34) 100%);
+        radial-gradient(ellipse 58% 52% at 88% 76%, rgba(245, 158, 11, 0.16), transparent 70%),
+        radial-gradient(ellipse 46% 42% at 14% 16%, rgba(16, 185, 129, 0.08), transparent 68%),
+        linear-gradient(180deg, rgba(6, 14, 10, 0.16) 0%, rgba(6, 14, 10, 0.06) 44%, rgba(5, 12, 8, 0.28) 100%);
     }
 
     .tabular-nums {
@@ -370,11 +412,11 @@
 
     /* Cohesive Dark-Glass Theme Adaptation for Existing Utility Classes (excluding white .slip-paper) */
     body.frosted-glass header {
-      background: rgba(16, 22, 18, 0.34) !important;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
-      backdrop-filter: blur(22px) !important;
-      -webkit-backdrop-filter: blur(22px) !important;
-      padding-top: env(safe-area-inset-top);
+      background: linear-gradient(180deg, rgba(6, 14, 10, 0.34) 0%, rgba(6, 14, 10, 0.12) 68%, rgba(6, 14, 10, 0) 100%) !important;
+      border-bottom: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      padding-top: env(safe-area-inset-top) !important;
     }
     @media (min-width: 768px) {
       body.frosted-glass header {
@@ -385,12 +427,17 @@
     }
 
     body.frosted-glass .mobile-bottom-nav {
-      background: rgba(16, 22, 18, 0.72) !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      background: rgba(14, 20, 16, 0.68) !important;
       border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
-      backdrop-filter: blur(28px) saturate(150%) !important;
-      -webkit-backdrop-filter: blur(28px) saturate(150%) !important;
-      box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.45) !important;
-      padding-bottom: calc(env(safe-area-inset-bottom) + 8px);
+      backdrop-filter: blur(24px) saturate(150%) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
+      box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.42) !important;
+      padding-bottom: max(env(safe-area-inset-bottom), 6px) !important;
     }
     body.frosted-glass .mobile-bottom-nav .nav-btn-m {
       color: rgba(255, 255, 255, 0.72) !important;
@@ -655,10 +702,129 @@
         height: 270px;
       }
     }
+
+    /* === CLEAN WHITE THEME (EASY TO READ IN SUNLIGHT) === */
+    body.clean-light {
+      background-color: #f6f8f7 !important;
+      color: #0f2419 !important;
+    }
+    body.clean-light .cane-scene-bg,
+    body.clean-light .cane-scene-overlay {
+      display: none !important;
+    }
+    body.clean-light html,
+    html:has(body.clean-light) {
+      background-color: #f6f8f7 !important;
+    }
+    /* Crisp edge-to-edge white header flush with iPhone notch */
+    body.clean-light header {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border-bottom: 1px solid rgba(15, 36, 25, 0.08) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      padding-top: env(safe-area-inset-top) !important;
+      box-shadow: 0 2px 10px -4px rgba(15, 36, 25, 0.06);
+    }
+    /* Crisp bottom dock flush with iPhone bottom edge */
+    body.clean-light .mobile-bottom-nav {
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      background: rgba(255, 255, 255, 0.96) !important;
+      border-top: 1px solid rgba(15, 36, 25, 0.09) !important;
+      backdrop-filter: blur(20px) !important;
+      -webkit-backdrop-filter: blur(20px) !important;
+      box-shadow: 0 -8px 24px -10px rgba(15, 36, 25, 0.09) !important;
+      padding-bottom: max(env(safe-area-inset-bottom), 6px) !important;
+    }
+    /* Clean white elevated cards */
+    body.clean-light .depth-card,
+    body.clean-light .glass-card-warm {
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 36, 25, 0.08) !important;
+      box-shadow: 0 6px 22px -12px rgba(15, 36, 25, 0.12), 0 1px 3px rgba(15, 36, 25, 0.04) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      color: #0f2419 !important;
+    }
+    /* Fix explicit white text inside truck weight chart card header */
+    body.clean-light .glass-card-warm h3,
+    body.clean-light .glass-card-warm .text-white {
+      color: #0f2419 !important;
+    }
+    body.clean-light .glass-card-warm p,
+    body.clean-light .glass-card-warm .text-white\/60 {
+      color: #64748b !important;
+    }
+    body.clean-light #truckWeightTotalBadge {
+      background: #ecfdf5 !important;
+      color: #047857 !important;
+      border: 1px solid #a7f3d0 !important;
+    }
+    /* Crisp light 3D icon pedestals so glossy 3D WebP icons pop on white */
+    body.clean-light .icon-3d-wrap {
+      background: linear-gradient(145deg, #ffffff 0%, #f0f6f2 100%) !important;
+      border: 1px solid rgba(16, 185, 129, 0.18) !important;
+      box-shadow: 0 8px 18px -8px rgba(15, 36, 25, 0.16), inset 0 1px 0 #ffffff !important;
+    }
+    body.clean-light .icon-3d-img {
+      filter: drop-shadow(0 6px 10px rgba(15, 36, 25, 0.18)) drop-shadow(0 2px 3px rgba(15, 36, 25, 0.10)) !important;
+    }
+    body.clean-light .icon-3d-img-sm {
+      filter: drop-shadow(0 2px 4px rgba(15, 36, 25, 0.18)) !important;
+    }
+    /* Keep hero photo card dark emerald inside for contrast on its white metrics */
+    body.clean-light .hero-shadow {
+      box-shadow: 0 18px 38px -18px rgba(6, 78, 59, 0.42) !important;
+      border: 1px solid rgba(6, 78, 59, 0.18) !important;
+    }
+    /* Desktop floating white frame & pill dock */
+    @media (min-width: 768px) {
+      body.clean-light .glass-main-frame {
+        background: #ffffff !important;
+        border: 1px solid rgba(15, 36, 25, 0.08) !important;
+        box-shadow: 0 24px 60px -28px rgba(15, 36, 25, 0.14) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      body.clean-light .floating-pill-dock {
+        background: #ffffff !important;
+        border: 1px solid rgba(15, 36, 25, 0.09) !important;
+        box-shadow: 0 16px 40px -16px rgba(15, 36, 25, 0.16) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      body.clean-light .floating-pill-dock .nav-btn {
+        color: #475569 !important;
+      }
+      body.clean-light .floating-pill-dock .nav-btn:hover {
+        color: #0f2419 !important;
+        background: #f1f5f9 !important;
+      }
+      body.clean-light .floating-pill-dock .nav-btn-active {
+        background: linear-gradient(145deg, #10b981, #047857) !important;
+        color: #ffffff !important;
+        border-color: rgba(16, 185, 129, 0.35) !important;
+        box-shadow: 0 10px 22px -6px rgba(16, 185, 129, 0.45) !important;
+      }
+    }
+    @media (max-width: 767px) {
+      body.clean-light .glass-workspace-shell,
+      body.clean-light .glass-main-frame {
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+    }
 </style>
   <script src="./assets/assets-config.js"></script>
 </head>
-<body class="frosted-glass antialiased selection:bg-amber-400/30 selection:text-white">
+<body class="clean-light antialiased selection:bg-emerald-200/70 selection:text-emerald-950">
   <!-- Full-bleed photographic sugarcane field background -->
   <div class="cane-scene-bg" aria-hidden="true"></div>
   <div class="cane-scene-overlay" aria-hidden="true"></div>
@@ -1650,7 +1816,7 @@
             const h = bar.height || 22;
             const yTop = bar.y - h / 2;
             roundedRect(c, chartArea.left, yTop, chartArea.right - chartArea.left, h, h / 2);
-            c.fillStyle = 'rgba(255, 255, 255, 0.08)';
+            c.fillStyle = '#f1f5f9';
             c.fill();
           });
           c.restore();
@@ -1667,7 +1833,7 @@
           meta.data.forEach((bar, i) => {
             const val = Number(data[i] || 0);
             const labelText = `${val.toFixed(1)} ตัน`;
-            c.fillStyle = i === 0 ? '#ffffff' : 'rgba(236, 253, 245, 0.85)';
+            c.fillStyle = i === 0 ? '#065f46' : '#334155';
             c.fillText(labelText, bar.x + 10, bar.y + 0.5);
           });
           c.restore();
@@ -1705,7 +1871,7 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: 'rgba(12, 18, 15, 0.92)', borderColor: 'rgba(255, 255, 255, 0.20)', borderWidth: 1,
+              backgroundColor: '#064e3b', borderColor: 'rgba(16, 185, 129, 0.30)', borderWidth: 1,
               padding: 10,
               cornerRadius: 10,
               displayColors: false,
@@ -1727,12 +1893,12 @@
               suggestedMax: maxVal > 0 ? Math.ceil(maxVal * 1.15) : 10,
               border: { display: false, dash: [4, 4] },
               grid: {
-                color: 'rgba(255, 255, 255, 0.09)',
+                color: '#e2e8f0',
                 drawTicks: false
               },
               ticks: {
                 padding: 8,
-                color: 'rgba(255, 255, 255, 0.55)',
+                color: '#64748b',
                 font: { family: 'Inter', size: 11.5, weight: 600 },
                 callback: v => v
               }
@@ -1742,7 +1908,7 @@
               grid: { display: false },
               ticks: {
                 padding: 10,
-                color: 'rgba(255, 255, 255, 0.92)',
+                color: '#0f2419',
                 font: { family: 'Noto Sans Thai', size: 13, weight: 700 }
               }
             }

@@ -10,7 +10,8 @@ sugarcane-portal/
     ├── assets-config.js        # ไฟล์ตั้งค่า path รูปภาพรวมศูนย์ (แก้ที่นี่จุดเดียว)
     ├── README.md               # คู่มือนี้
     └── images/
-        ├── bg-sugarcane.jpg    # ภาพพื้นหลังไร่อ้อยยามเย็น
+        ├── bg-sugarcane.jpg         # ภาพพื้นหลังไร่อ้อยยามเย็น (เดสก์ท็อปแนวนอน)
+        ├── bg-sugarcane-mobile.jpg  # ภาพพื้นหลังไร่อ้อยแนวตั้ง 9:16 (มือถือ/iPhone)
         ├── hero-banner.jpg     # ภาพแบนเนอร์การ์ดสรุปหน้าแรก
         ├── fleet-banner.jpg    # ภาพแบนเนอร์หน้าฟลีทรถ
         ├── icon-3d-cane.webp   # ไอคอน 3D มัดลำอ้อย (โลโก้หัวแอป)

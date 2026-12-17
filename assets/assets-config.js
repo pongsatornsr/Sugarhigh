@@ -9,14 +9,15 @@ window.APP_ASSETS = {
   baseUrl: './assets/images/',
 
   files: {
-    bgSugarcane: 'bg-sugarcane.jpg',
-    heroBanner:  'hero-banner.jpg',
-    fleetBanner: 'fleet-banner.jpg',
-    iconCane:    'icon-3d-cane.webp',
-    iconCloud:   'icon-3d-cloud.webp',
-    iconBill:    'icon-3d-bill.webp',
-    iconTruck:   'icon-3d-truck.webp',
-    iconScan:    'icon-3d-scan.webp',
+    bgSugarcane:       'bg-sugarcane.jpg',
+    bgSugarcaneMobile: 'bg-sugarcane-mobile.jpg',
+    heroBanner:        'hero-banner.jpg',
+    fleetBanner:       'fleet-banner.jpg',
+    iconCane:          'icon-3d-cane.webp',
+    iconCloud:         'icon-3d-cloud.webp',
+    iconBill:          'icon-3d-bill.webp',
+    iconTruck:         'icon-3d-truck.webp',
+    iconScan:          'icon-3d-scan.webp',
   },
 
   /** คืนค่า URL เต็มของรูปจาก key */
@@ -26,9 +27,17 @@ window.APP_ASSETS = {
     return this.baseUrl.replace(/\/+$/, '') + '/' + file;
   },
 
+  /** เลือกรูปพื้นหลังแนวตั้งสำหรับมือถือ/iPhone หรือแนวนอนสำหรับเดสก์ท็อป */
+  getResponsiveBgKey() {
+    if (window.matchMedia && window.matchMedia('(max-width: 767px), (orientation: portrait)').matches) {
+      return 'bgSugarcaneMobile';
+    }
+    return 'bgSugarcane';
+  },
+
   /** อัปเดตรูปพื้นหลังและรูปที่มี data-asset ทั้งหมดบนหน้าเว็บ */
   apply(root = document) {
-    const bgUrl = this.get('bgSugarcane');
+    const bgUrl = this.get(this.getResponsiveBgKey());
     if (bgUrl) {
       document.documentElement.style.setProperty('--bg-sugarcane-url', `url("${bgUrl}")`);
     }
@@ -53,4 +62,14 @@ window.assetUrl = (key) => window.APP_ASSETS.get(key);
 
 document.addEventListener('DOMContentLoaded', () => {
   window.APP_ASSETS.apply(document);
+  let _bgTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(_bgTimer);
+    _bgTimer = setTimeout(() => {
+      const bgUrl = window.APP_ASSETS.get(window.APP_ASSETS.getResponsiveBgKey());
+      if (bgUrl) {
+        document.documentElement.style.setProperty('--bg-sugarcane-url', `url("${bgUrl}")`);
+      }
+    }, 150);
+  });
 });
