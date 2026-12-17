@@ -35,6 +35,7 @@
 
     body {
       font-family: 'Noto Sans Thai', 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
       background:
         radial-gradient(circle at 12% 8%, rgba(22, 163, 74, 0.08), transparent 36%),
         radial-gradient(circle at 88% 4%, rgba(245, 158, 11, 0.10), transparent 32%),
@@ -82,10 +83,10 @@
     }
 
     .glass-pill {
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(7, 25, 15, 0.48);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.30);
     }
 
     .hero-shadow {
@@ -165,12 +166,26 @@
       box-shadow: 0 8px 18px -6px rgba(22, 163, 74, 0.55);
     }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      min-height: 40px;
+      background-color: #ffffff;
+    }
     @media (max-width: 767px) {
-      .desktop-nav { display: none; }
+      .desktop-nav { display: none !important; }
       body { padding-bottom: 84px; }
     }
     @media (min-width: 768px) {
-      .mobile-bottom-nav { display: none; }
+      .mobile-bottom-nav { display: none !important; }
     }
 
     /* Mobile App / PWA Polish */
@@ -198,38 +213,38 @@
 
   <!-- Top Header -->
   <header class="sticky top-0 z-40 border-b border-emerald-950/10 bg-white/80 backdrop-blur-xl">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
       <div class="flex items-center gap-3">
         <div class="icon-3d-green flex h-10 w-10 items-center justify-center rounded-xl text-white">
           <i data-lucide="sprout" class="h-5 w-5"></i>
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base font-extrabold tracking-tight text-emerald-950 sm:text-lg">ไร่อ้อยโปร</h1>
-            <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800 border border-amber-200/80">แบบ อ.๑</span>
+            <h1 class="text-base font-extrabold tracking-tight text-emerald-950 whitespace-nowrap sm:text-lg">ไร่อ้อยโปร</h1>
+            <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 border border-amber-200/80 whitespace-nowrap">แบบ อ.๑</span>
           </div>
-          <p class="hidden text-xs text-emerald-900/65 sm:block">เจ้าของบัญชี: นายเลิศชัย ศรีสวัสดิ์โชคชัย • งานรับจ้างตัดอ้อย</p>
+          <p class="hidden text-xs text-emerald-900/65 whitespace-nowrap lg:block">นายเลิศชัย ศรีสวัสดิ์โชคชัย</p>
         </div>
       </div>
 
-      <!-- Desktop Navigation -->
-      <nav class="desktop-nav flex items-center gap-1 rounded-2xl bg-emerald-950/5 p-1 border border-emerald-950/5">
-        <button data-tab="dashboard" class="nav-btn flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold text-emerald-950/75 transition hover:bg-white/70">
-          <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
+      <!-- Desktop Navigation (single-line, zero wrapping) -->
+      <nav class="desktop-nav hidden md:flex shrink-0 items-center gap-1 rounded-2xl bg-emerald-950/5 p-1 border border-emerald-950/5">
+        <button data-tab="dashboard" class="nav-btn flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-emerald-950/75 transition hover:bg-white/70">
+          <i data-lucide="layout-dashboard" class="h-4 w-4 shrink-0"></i>
           <span>ภาพรวม</span>
         </button>
-        <button data-tab="scan" class="nav-btn flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold text-emerald-950/75 transition hover:bg-white/70">
-          <i data-lucide="scan-line" class="h-4 w-4"></i>
-          <span>สแกนบิลรูปภาพ</span>
+        <button data-tab="scan" class="nav-btn flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-emerald-950/75 transition hover:bg-white/70">
+          <i data-lucide="scan-line" class="h-4 w-4 shrink-0"></i>
+          <span>สแกนบิล</span>
         </button>
-        <button data-tab="ledger" class="nav-btn flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold text-emerald-950/75 transition hover:bg-white/70">
-          <i data-lucide="receipt-text" class="h-4 w-4"></i>
-          <span>บัญชีลงอ้อย</span>
+        <button data-tab="ledger" class="nav-btn flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-emerald-950/75 transition hover:bg-white/70">
+          <i data-lucide="receipt-text" class="h-4 w-4 shrink-0"></i>
+          <span>บัญชี</span>
           <span id="navBillCount" class="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[11px] font-bold text-emerald-800 tabular-nums">0</span>
         </button>
-        <button data-tab="fleet" class="nav-btn flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold text-emerald-950/75 transition hover:bg-white/70">
-          <i data-lucide="truck" class="h-4 w-4"></i>
-          <span>รถ & รอบวิ่ง</span>
+        <button data-tab="fleet" class="nav-btn flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-emerald-950/75 transition hover:bg-white/70">
+          <i data-lucide="truck" class="h-4 w-4 shrink-0"></i>
+          <span>รถบรรทุก</span>
         </button>
       </nav>
 
@@ -239,7 +254,7 @@
           <span id="cloudDot" class="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-slate-400"></span>
           <span id="cloudLabel" class="sr-only">เชื่อมต่อ Sheet</span>
         </button>
-        <button id="btnQuickAdd" class="flex items-center gap-1.5 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg shadow-amber-500/30 transition hover:brightness-105 active:scale-95 sm:text-sm">
+        <button id="btnQuickAdd" class="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 px-3 py-2 text-xs font-bold text-white shadow-lg shadow-amber-500/30 transition hover:brightness-105 active:scale-95 sm:px-3.5 sm:text-sm">
           <i data-lucide="plus" class="h-4 w-4"></i>
           <span class="hidden sm:inline">เพิ่มบิลใหม่</span>
           <span class="sm:hidden">เพิ่มบิล</span>
@@ -248,7 +263,7 @@
     </div>
   </header>
 
-  <main class="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
+  <main class="mx-auto w-full max-w-7xl overflow-x-hidden px-3.5 py-4 sm:px-6 sm:py-6">
 
     <!-- ==================== VIEW 1: DASHBOARD ==================== -->
     <section id="view-dashboard" class="view-panel space-y-6">
@@ -259,27 +274,27 @@
           alt="รถตัดอ้อยและรถบรรทุกอ้อยในไร่อ้อยสระบุรี"
           class="absolute inset-0 h-full w-full object-cover object-center scale-[1.01]"
         />
-        <div class="absolute inset-0 bg-gradient-to-r from-[#07190f]/92 via-[#0b2416]/70 to-[#0b2416]/25"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-[#07190f]/85 via-transparent to-transparent"></div>
+        <div class="absolute inset-0" style="background: linear-gradient(135deg, rgba(7,25,15,0.90) 0%, rgba(11,36,22,0.72) 55%, rgba(11,36,22,0.42) 100%);"></div>
+        <div class="absolute inset-0" style="background: linear-gradient(to top, rgba(7,25,15,0.88) 0%, rgba(7,25,15,0.18) 55%, rgba(7,25,15,0.22) 100%);"></div>
 
-        <div class="relative z-10 grid gap-6 p-6 sm:p-8 lg:grid-cols-12 lg:items-end lg:p-10">
-          <div class="lg:col-span-7 space-y-4">
+        <div class="relative z-10 grid gap-5 p-4 sm:p-8 lg:grid-cols-12 lg:items-end lg:p-10 min-w-0">
+          <div class="min-w-0 lg:col-span-7 space-y-4">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-amber-200">
-                <i data-lucide="map-pin" class="h-3.5 w-3.5"></i>
+              <span class="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold leading-normal text-amber-200 whitespace-nowrap">
+                <i data-lucide="map-pin" class="h-3.5 w-3.5 shrink-0"></i>
                 อ.วังม่วง จ.สระบุรี
               </span>
-              <span class="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-emerald-200">
-                <i data-lucide="user-check" class="h-3.5 w-3.5"></i>
-                เจ้าของบัญชี: นายเลิศชัย ศรีสวัสดิ์โชคชัย
+              <span class="glass-pill inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold leading-normal text-emerald-200">
+                <i data-lucide="user-check" class="h-3.5 w-3.5 shrink-0"></i>
+                <span class="truncate">นายเลิศชัย ศรีสวัสดิ์โชคชัย</span>
               </span>
             </div>
-            <div>
-              <h2 class="text-2xl font-extrabold leading-tight text-white drop-shadow-md sm:text-4xl">
-                จัดการบิลลงอ้อย<span class="text-amber-300">แม่นยำ ไว ชัดเจน</span>
+            <div class="space-y-2.5">
+              <h2 class="text-[26px] font-extrabold leading-[1.45] text-white drop-shadow-md sm:text-4xl sm:leading-[1.3]">
+                จัดการบิลลงอ้อย<br class="sm:hidden" /><span class="text-amber-300 sm:ml-2">แม่นยำ ไว ชัดเจน</span>
               </h2>
-              <p class="mt-2 max-w-xl text-sm text-emerald-50/90 sm:text-base">
-                แนบรูปถ่ายใบรับอ้อย (แบบ อ.๑) เพื่อแปลงเป็นข้อมูลบัญชีจริงอัตโนมัติ คำนวณน้ำหนักสุทธิ หักค่ารถตัด-ค่ารถบรรทุก และติดตามรอบวิ่งรถได้ครบจบในที่เดียว
+              <p class="max-w-xl text-sm leading-relaxed text-emerald-50/95 sm:text-base">
+                แนบรูปถ่ายใบรับอ้อย (แบบ อ.๑) เพื่อแปลงเป็นข้อมูลจริง คำนวณน้ำหนักอ้อยสุทธิ รายได้ค่าตัด+บรรทุก และติดตามรอบวิ่งรถได้ครบจบในที่เดียว
               </p>
             </div>
             <div class="flex flex-wrap gap-3 pt-1">
@@ -312,17 +327,17 @@
                 </div>
               </div>
               <div class="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-black/20 p-3 text-center">
-                <div>
+                <div class="px-1">
                   <div class="text-base font-bold text-white tabular-nums" id="heroTrips">0</div>
-                  <div class="text-[11px] text-emerald-100/70">จำนวนบิล</div>
+                  <div class="text-[11px] leading-normal text-emerald-100/75 whitespace-nowrap">จำนวนบิล</div>
                 </div>
-                <div class="border-x border-white/10">
+                <div class="border-x border-white/10 px-1">
                   <div class="text-base font-bold text-white tabular-nums" id="heroAvgPayload">0.000</div>
-                  <div class="text-[11px] text-emerald-100/70">เฉลี่ย/เที่ยว (ตัน)</div>
+                  <div class="text-[11px] leading-normal text-emerald-100/75 whitespace-nowrap">ตัน/เที่ยว</div>
                 </div>
-                <div>
+                <div class="px-1">
                   <div class="text-base font-bold text-amber-300 tabular-nums" id="heroAvgCutRate">0</div>
-                  <div class="text-[11px] text-emerald-100/70">ค่าตัดเฉลี่ย (บ./ต.)</div>
+                  <div class="text-[11px] leading-normal text-emerald-100/75 whitespace-nowrap">บ./ตัน เฉลี่ย</div>
                 </div>
               </div>
             </div>
@@ -803,7 +818,7 @@
           alt="รถบรรทุกอ้อย 10 ล้อทันสมัย"
           class="absolute inset-0 h-full w-full object-cover object-center"
         />
-        <div class="absolute inset-0 bg-gradient-to-r from-[#0b1f14]/92 via-[#0b1f14]/65 to-transparent"></div>
+        <div class="absolute inset-0" style="background: linear-gradient(90deg, rgba(11,31,20,0.92) 0%, rgba(11,31,20,0.68) 60%, rgba(11,31,20,0.18) 100%);"></div>
         <div class="relative z-10 max-w-xl p-6 sm:p-10 text-white space-y-3">
           <span class="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-amber-200">
             <i data-lucide="gauge" class="h-3.5 w-3.5"></i>
@@ -822,7 +837,7 @@
   </main>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-emerald-950/10 bg-white/90 px-2 pb-2 pt-1.5 backdrop-blur-xl shadow-[0_-8px_24px_-8px_rgba(11,36,22,0.18)]">
+  <nav class="mobile-bottom-nav md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-emerald-950/10 bg-white/95 px-2 pb-2 pt-1.5 backdrop-blur-xl shadow-[0_-8px_24px_-8px_rgba(11,36,22,0.18)]">
     <div class="grid grid-cols-4 gap-1">
       <button data-tab="dashboard" class="nav-btn-m flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[11px] font-bold text-emerald-950/65">
         <i data-lucide="layout-dashboard" class="h-5 w-5"></i>
@@ -2490,7 +2505,7 @@ ${res2.data.text || '(ว่าง)'}`;
   <script>
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then((reg) => { reg.update(); }).catch(() => {});
       });
     }
   </script>
