@@ -942,6 +942,9 @@
   </div>
 
   <script>
+    // ==================== ตั้งค่า URL กลาง (วาง /exec ตรงนี้เพื่อให้ทุกคนที่เปิดลิงก์เห็นข้อมูลเดียวกัน) ====================
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxnjBsLppaPjSNFt94PsS3rtVoCsSa2dUgiG4V1zKj1c6YFlXq5xY8CgjA8sFIUugIZXQ/exec';
+
     // ==================== INITIAL DATA (FROM UPLOADED BILL IMAGE) ====================
     const INITIAL_BILLS = [
       {
@@ -1033,10 +1036,11 @@
         if (!Array.isArray(state.rates)) state.rates = structuredClone(INITIAL_RATES);
         const sRaw = localStorage.getItem(SETTINGS_KEY);
         if (sRaw) state.settings = { ...state.settings, ...JSON.parse(sRaw) };
-        state.gasUrl = localStorage.getItem(GAS_URL_KEY) || '';
+        state.gasUrl = localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL || '';
       } catch (e) {
         state.bills = structuredClone(INITIAL_BILLS);
         state.rates = structuredClone(INITIAL_RATES);
+        state.gasUrl = DEFAULT_GAS_URL || '';
       }
     }
 
@@ -2497,7 +2501,7 @@ ${res2.data.text || '(ว่าง)'}`;
       loadState();
       document.getElementById('f_date').value = '2026-12-17';
       initEvents();
-      if (state.gasUrl) { updateCloudBadge('เชื่อมต่อ Google Sheets แล้ว (พร้อมซิงก์)', 'connected'); }
+      if (state.gasUrl) { updateCloudBadge('เชื่อมต่อ Google Sheets แล้ว (กำลังดึงข้อมูลล่าสุด...)', 'syncing'); gasPull(); }
       switchTab('dashboard');
     });
   </script>
