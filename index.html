@@ -11,7 +11,8 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />
-  <title>ไร่อ้อยโปร — ระบบลงบิลและบัญชีอ้อย (แบบ อ.๑)</title>
+  <title>ไร่อ้อยเลิศชัย — ระบบลงบิลและบัญชีอ้อย 
+</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -348,7 +349,7 @@
 
       <div class="depth-card rounded-3xl p-4 sm:p-6">
         <h3 class="text-base font-bold text-emerald-950">น้ำหนักอ้อยสุทธิแยกตามรถ (ตัน)</h3>
-        <div class="relative mt-3 h-56 sm:h-72"><canvas id="truckWeightChart"></canvas></div>
+        <div class="relative mt-3"><canvas id="truckWeightChart"></canvas></div>
       </div>
 
       <div class="depth-card rounded-3xl p-4 sm:p-6">
@@ -1077,7 +1078,7 @@
         <div class="group flex items-center justify-between gap-3 rounded-2xl border border-emerald-950/10 bg-white p-4 shadow-sm transition hover:border-emerald-400 hover:shadow-md">
           <div class="flex items-center gap-3 min-w-0">
             <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 font-extrabold text-emerald-800 border border-emerald-200 tabular-nums text-xs">
-              #${escapeHtml(b.billNo)}
+              <i data-lucide="truck" class="h-5 w-5"></i>
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2">
@@ -1113,8 +1114,10 @@
       (Array.isArray(sourceBills) ? sourceBills : state.bills).forEach(b => {
         byPlate[b.plate] = (byPlate[b.plate] || 0) + (Number(b.netWeight) || 0);
       });
-      const labels = Object.keys(byPlate);
-      const values = labels.map(l => Number(byPlate[l].toFixed(3)));
+      const plates = Object.keys(byPlate);
+      const values = plates.map(l => Number(byPlate[l].toFixed(3)));
+      const labels = plates.map((l, i) => `${l}  (${values[i].toFixed(1)})`);
+      ctx.parentElement.style.height = Math.max(110, plates.length * 42 + 40) + 'px';
 
       if (state.chartInstance) {
         state.chartInstance.destroy();
@@ -1134,14 +1137,15 @@
               'rgba(132, 204, 22, 0.88)',
               'rgba(16, 185, 129, 0.88)'
             ],
-            borderRadius: 12,
+            borderRadius: 6,
             borderSkipped: false,
-            maxBarThickness: 64
+            maxBarThickness: 22
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          indexAxis: 'y',
           plugins: {
             legend: { display: false },
             tooltip: {
@@ -1154,7 +1158,7 @@
             }
           },
           scales: {
-            y: {
+            x: {
               beginAtZero: true,
               grid: { color: 'rgba(11, 36, 22, 0.06)' },
               ticks: {
@@ -1162,9 +1166,9 @@
                 callback: v => v
               }
             },
-            x: {
+            y: {
               grid: { display: false },
-              ticks: { font: { family: 'Noto Sans Thai', weight: 600 } }
+              ticks: { font: { family: 'Noto Sans Thai', size: 13, weight: 600 } }
             }
           }
         }
@@ -1242,12 +1246,11 @@
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-base font-extrabold text-emerald-950 tabular-nums">#${escapeHtml(b.billNo)}</span>
-                <span class="font-bold text-slate-800">${escapeHtml(b.plate)}</span>
+                <span class="text-lg font-extrabold text-emerald-950">${escapeHtml(b.plate)}</span>
                 <span class="rounded-full px-2 py-0.5 text-[11px] font-bold ${b.caneType === 'อ้อยสด' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(b.caneType)}</span>
               </div>
               <div class="mt-1 text-sm text-slate-500">${formatThaiDate(b.date)}${b.plotName ? ' • ' + escapeHtml(b.plotName) : ''}</div>
-              <div class="text-xs text-slate-400 tabular-nums">รวม ${fmtTon(b.grossWeight)} − รถ ${fmtTon(b.tareWeight)}</div>
+              <div class="text-xs text-slate-400 tabular-nums">รวม ${fmtTon(b.grossWeight)} − รถ ${fmtTon(b.tareWeight)} • บิล ${escapeHtml(b.billNo)}</div>
             </div>
             <div class="shrink-0 text-right">
               <div class="text-xl font-extrabold text-emerald-700 tabular-nums">${fmtTon(b.netWeight)}</div>
