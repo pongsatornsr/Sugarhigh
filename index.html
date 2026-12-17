@@ -987,6 +987,69 @@
         </div>
       </div>
 
+      <!-- Annual Harvest Goal Tracker Card -->
+      <div id="annualGoalCard" class="depth-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <div class="icon-3d-wrap h-10 w-10 shrink-0 p-0.5">
+              <img src="./assets/images/icon-3d-cane.webp" data-asset="iconCane" alt="" class="icon-3d-img h-9 w-9" />
+            </div>
+            <div class="min-w-0">
+              <h3 id="goalCardTitle" class="text-base font-bold text-emerald-950 truncate">เป้าหมายการตัดอ้อยประจำปี</h3>
+              <p id="goalCardSub" class="text-xs text-slate-500">รวมยอดอ้อยสุทธิทั้งปี · เป้า 10,000 ตัน</p>
+            </div>
+          </div>
+          <div class="flex shrink-0 items-center gap-1.5">
+            <span id="goalPctBadge" class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-700 border border-emerald-200 tabular-nums">0.0%</span>
+            <button id="btnEditGoal" type="button" class="inline-flex h-8 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 hover:text-emerald-700">
+              <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+              <span>แก้ไข</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Goal Editor -->
+        <div id="goalEditRow" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3">
+          <label for="goalInputTons" class="block text-xs font-bold text-emerald-900 mb-1.5">กำหนดเป้าหมายน้ำหนักอ้อยต่อปี (ตัน)</label>
+          <div class="flex items-center gap-2">
+            <input id="goalInputTons" type="number" min="1" step="100" inputmode="decimal" value="10000"
+              class="min-w-0 flex-1 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm font-bold text-emerald-950 tabular-nums focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200" />
+            <button id="btnSaveGoal" type="button" class="shrink-0 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700">บันทึก</button>
+            <button id="btnCancelGoal" type="button" class="shrink-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">ยกเลิก</button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="space-y-1.5">
+          <div class="h-3 w-full overflow-hidden rounded-full bg-slate-100 ring-1 ring-inset ring-slate-200/70">
+            <div id="goalProgressBar" class="h-full rounded-full transition-all duration-500 ease-out"
+              style="width: 0%; background: linear-gradient(90deg, #059669 0%, #10b981 58%, #34d399 100%);"></div>
+          </div>
+        </div>
+
+        <!-- 3-Column Metrics -->
+        <div class="grid grid-cols-3 gap-2 rounded-2xl bg-slate-50/90 p-3 border border-slate-100">
+          <div class="min-w-0">
+            <div class="text-[11px] font-medium text-slate-500">ตัดได้แล้ว</div>
+            <div id="goalCurrentTons" class="text-sm sm:text-base font-extrabold text-emerald-700 tabular-nums truncate">0.000</div>
+          </div>
+          <div class="min-w-0 border-x border-slate-200/80 px-2 text-center">
+            <div class="text-[11px] font-medium text-slate-500">เป้าหมาย/ปี</div>
+            <div id="goalTargetTons" class="text-sm sm:text-base font-extrabold text-slate-800 tabular-nums truncate">10,000</div>
+          </div>
+          <div class="min-w-0 text-right">
+            <div id="goalRemainingLabel" class="text-[11px] font-medium text-slate-500">คงเหลือ (ตัน)</div>
+            <div id="goalRemainingTons" class="text-sm sm:text-base font-extrabold text-amber-600 tabular-nums truncate">10,000.000</div>
+          </div>
+        </div>
+
+        <!-- Helpful Pacing Footer -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-0.5">
+          <span id="goalAvgPerDay" class="font-medium">เฉลี่ยทั้งปี ~<strong class="text-slate-700 tabular-nums">27.4</strong> ตัน/วัน</span>
+          <span id="goalTripsEst" class="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-0.5 font-semibold text-amber-700 border border-amber-200/70 tabular-nums">อีก ~500 เที่ยว</span>
+        </div>
+      </div>
+
       <div class="depth-card rounded-3xl p-4 sm:p-6">
         <div class="mb-3 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
@@ -1051,7 +1114,7 @@
               </button>
             </div>
           <label id="dropZone" for="billImageInput" class="group relative flex min-h-[170px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-emerald-600/35 bg-emerald-50/50 p-4 text-center transition hover:border-emerald-500 hover:bg-emerald-50">
-              <input id="billImageInput" type="file" accept="image/*" capture="environment" class="hidden" />
+              <input id="billImageInput" type="file" accept="image/*" class="hidden" />
 
               <div id="uploadPlaceholder" class="space-y-3 py-6">
                 <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-md text-emerald-600 transition group-hover:scale-105">
@@ -1679,6 +1742,134 @@
     }
 
     // ==================== RENDER DASHBOARD ====================
+
+    // === ANNUAL HARVEST GOAL TRACKER (DEFAULT 10,000 TONS/YEAR) ===
+    const GOAL_STORAGE_KEY = 'sugarcane_annual_goal_tons';
+
+    function getAnnualGoalTons() {
+      try {
+        const raw = Number(localStorage.getItem(GOAL_STORAGE_KEY));
+        if (Number.isFinite(raw) && raw > 0) return raw;
+      } catch (e) {}
+      return 10000;
+    }
+
+    function saveAnnualGoalTons(val) {
+      const clean = Math.max(1, Number(val) || 10000);
+      try {
+        localStorage.setItem(GOAL_STORAGE_KEY, String(clean));
+      } catch (e) {}
+      return clean;
+    }
+
+    function getCurrentYearBills() {
+      const currentCE = new Date().getFullYear();
+      const all = Array.isArray(state.bills) ? state.bills : [];
+      const matching = all.filter(b => {
+        if (!b || !b.date) return false;
+        const m = String(b.date).match(/^(\d{4})/);
+        if (!m) return false;
+        const yr = Number(m[1]);
+        return yr === currentCE || yr === currentCE + 543;
+      });
+      return matching.length > 0 ? matching : all;
+    }
+
+    function renderAnnualGoal() {
+      const card = document.getElementById('annualGoalCard');
+      if (!card) return;
+
+      const target = getAnnualGoalTons();
+      const currentCE = new Date().getFullYear();
+      const thaiYear = currentCE + 543;
+      const yearBills = getCurrentYearBills();
+
+      const totalNet = yearBills.reduce((sum, b) => sum + (Number(b.netWeight) || 0), 0);
+      const remaining = Math.max(0, target - totalNet);
+      const pct = target > 0 ? (totalNet / target) * 100 : 0;
+      const barWidth = pct <= 0 ? 0 : Math.min(100, Math.max(pct, 1.5));
+
+      const avgPayload = yearBills.length > 0 ? (totalNet / yearBills.length) : 20;
+      const tripsLeft = remaining > 0 ? Math.ceil(remaining / Math.max(avgPayload, 1)) : 0;
+      const avgPerDayYear = target / 365;
+
+      const titleEl = document.getElementById('goalCardTitle');
+      const subEl = document.getElementById('goalCardSub');
+      const pctEl = document.getElementById('goalPctBadge');
+      const barEl = document.getElementById('goalProgressBar');
+      const curEl = document.getElementById('goalCurrentTons');
+      const tgtEl = document.getElementById('goalTargetTons');
+      const remLabelEl = document.getElementById('goalRemainingLabel');
+      const remEl = document.getElementById('goalRemainingTons');
+      const avgDayEl = document.getElementById('goalAvgPerDay');
+      const tripsEl = document.getElementById('goalTripsEst');
+
+      if (titleEl) titleEl.textContent = `เป้าหมายการตัดอ้อยปี ${thaiYear}`;
+      if (subEl) subEl.textContent = `รวมยอดอ้อยสุทธิ ${yearBills.length} บิล · เป้า ${target.toLocaleString('th-TH', { maximumFractionDigits: 0 })} ตัน`;
+      if (pctEl) {
+        pctEl.textContent = `${pct >= 10 ? pct.toFixed(1) : pct.toFixed(2)}%`;
+        pctEl.className = pct >= 100
+          ? 'inline-flex items-center rounded-full bg-emerald-600 px-2.5 py-1 text-xs font-extrabold text-white border border-emerald-600 tabular-nums'
+          : 'inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-700 border border-emerald-200 tabular-nums';
+      }
+      if (barEl) barEl.style.width = `${barWidth}%`;
+      if (curEl) curEl.textContent = totalNet.toLocaleString('th-TH', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+      if (tgtEl) tgtEl.textContent = target.toLocaleString('th-TH', { maximumFractionDigits: 0 });
+      if (remLabelEl) remLabelEl.textContent = remaining <= 0 ? 'สถานะ' : 'คงเหลือ (ตัน)';
+      if (remEl) {
+        if (remaining <= 0) {
+          remEl.textContent = 'ถึงเป้าแล้ว 🎉';
+          remEl.className = 'text-sm sm:text-base font-extrabold text-emerald-600 truncate';
+        } else {
+          remEl.textContent = remaining.toLocaleString('th-TH', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+          remEl.className = 'text-sm sm:text-base font-extrabold text-amber-600 tabular-nums truncate';
+        }
+      }
+      if (avgDayEl) {
+        avgDayEl.innerHTML = `เฉลี่ยทั้งปี ~<strong class="text-slate-700 tabular-nums">${avgPerDayYear.toFixed(1)}</strong> ตัน/วัน`;
+      }
+      if (tripsEl) {
+        if (tripsLeft <= 0) {
+          tripsEl.textContent = 'ครบเป้าหมายประจำปี';
+          tripsEl.className = 'inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700 border border-emerald-200 tabular-nums';
+        } else {
+          tripsEl.textContent = `อีก ~${tripsLeft.toLocaleString('th-TH')} เที่ยว (เฉลี่ย ${avgPayload.toFixed(1)} ตัน/เที่ยว)`;
+          tripsEl.className = 'inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-0.5 font-semibold text-amber-700 border border-amber-200/70 tabular-nums';
+        }
+      }
+    }
+
+    (function bindAnnualGoalEvents() {
+      const btnEdit = document.getElementById('btnEditGoal');
+      const editRow = document.getElementById('goalEditRow');
+      const input = document.getElementById('goalInputTons');
+      const btnSave = document.getElementById('btnSaveGoal');
+      const btnCancel = document.getElementById('btnCancelGoal');
+      if (!btnEdit || !editRow || !input || !btnSave || !btnCancel) return;
+
+      btnEdit.addEventListener('click', () => {
+        input.value = String(getAnnualGoalTons());
+        editRow.classList.remove('hidden');
+        setTimeout(() => { input.focus(); input.select(); }, 30);
+      });
+      btnCancel.addEventListener('click', () => editRow.classList.add('hidden'));
+      const commit = () => {
+        const val = Number(input.value);
+        if (!Number.isFinite(val) || val <= 0) {
+          input.focus();
+          return;
+        }
+        saveAnnualGoalTons(val);
+        editRow.classList.add('hidden');
+        renderAnnualGoal();
+      };
+      btnSave.addEventListener('click', commit);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') commit();
+        if (e.key === 'Escape') editRow.classList.add('hidden');
+      });
+    })();
+
     function renderDashboard() {
       syncDashOwnerOptions();
       const bills = getDashboardFilteredBills();
@@ -1738,6 +1929,7 @@
       renderRecentBills(bills);
       renderGroupSummary(bills);
       renderChart(bills);
+      renderAnnualGoal();
     }
 
     function renderRecentBills(sourceBills) {
@@ -2303,7 +2495,7 @@
       for (const kp of knownPlates) {
         const digitsOnly = kp.replace(/\D/g, '');
         if (digitsOnly.length >= 6) {
-          const pat = digitsOnly.slice(-6, -4) + '[\s\-._:]{0,3}' + digitsOnly.slice(-4);
+          const pat = digitsOnly.slice(-6, -4) + '[\\s\\-._:]{0,3}' + digitsOnly.slice(-4);
           if (new RegExp(pat).test(normalized)) {
             return `${digitsOnly.slice(-6, -4)}-${digitsOnly.slice(-4)}`;
           }
@@ -2451,35 +2643,50 @@
         img.onload = () => {
           const rot = ((rotationDeg || 0) % 360 + 360) % 360;
           const swap = rot === 90 || rot === 270;
+          // Downscale very large phone photos safely so iOS Safari doesn't hit canvas memory limits
+          const maxInputDim = 1800;
+          const baseScale = Math.min(1, maxInputDim / Math.max(img.width, img.height));
+          const drawW = Math.max(1, Math.round(img.width * baseScale));
+          const drawH = Math.max(1, Math.round(img.height * baseScale));
+
           const fullCanvas = document.createElement('canvas');
-          fullCanvas.width = swap ? img.height : img.width;
-          fullCanvas.height = swap ? img.width : img.height;
+          fullCanvas.width = swap ? drawH : drawW;
+          fullCanvas.height = swap ? drawW : drawH;
           const fctx = fullCanvas.getContext('2d');
+          fctx.fillStyle = '#ffffff';
+          fctx.fillRect(0, 0, fullCanvas.width, fullCanvas.height);
           fctx.translate(fullCanvas.width / 2, fullCanvas.height / 2);
           fctx.rotate((rot * Math.PI) / 180);
-          fctx.drawImage(img, -img.width / 2, -img.height / 2);
+          fctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
 
           const sy = Math.round(fullCanvas.height * topRatio);
           const sh = Math.round(fullCanvas.height * (bottomRatio - topRatio));
+          const targetW = fullCanvas.width < 1100 ? Math.min(1.6, 1100 / fullCanvas.width) : 1;
+          const outW = Math.max(1, Math.round(fullCanvas.width * targetW));
+          const outH = Math.max(1, Math.round(Math.max(1, sh) * targetW));
           const outCanvas = document.createElement('canvas');
-          outCanvas.width = fullCanvas.width;
-          outCanvas.height = Math.max(1, sh);
-          // Upscale slightly if narrow so dot-matrix Thai glyphs are crisp for OCR
-          const scale = fullCanvas.width < 1600 ? Math.min(2, 1600 / fullCanvas.width) : (fullCanvas.width > 2400 ? 2400 / fullCanvas.width : 1);
-          outCanvas.width = Math.max(1, Math.round(fullCanvas.width * scale));
-          outCanvas.height = Math.max(1, Math.round(sh * scale));
+          outCanvas.width = outW;
+          outCanvas.height = outH;
           const octx = outCanvas.getContext('2d');
-          octx.drawImage(fullCanvas, 0, sy, fullCanvas.width, sh, 0, 0, outCanvas.width, outCanvas.height);
+          octx.fillStyle = '#ffffff';
+          octx.fillRect(0, 0, outW, outH);
+          octx.drawImage(fullCanvas, 0, sy, fullCanvas.width, Math.max(1, sh), 0, 0, outW, outH);
 
-          // High-contrast grayscale stretch to separate faint dot-matrix ink from paper shadows
+          // Gentle auto-level grayscale (preserves faint dot-matrix strokes & decimal points)
           try {
-            const imgData = octx.getImageData(0, 0, outCanvas.width, outCanvas.height);
+            const imgData = octx.getImageData(0, 0, outW, outH);
             const d = imgData.data;
-            const contrast = 1.45;
-            const intercept = 128 * (1 - contrast);
+            let minG = 255, maxG = 0;
+            for (let i = 0; i < d.length; i += 16) {
+              const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              if (g < minG) minG = g;
+              if (g > maxG) maxG = g;
+            }
+            const range = Math.max(60, maxG - minG);
+            const gain = Math.min(1.35, 225 / range);
             for (let i = 0; i < d.length; i += 4) {
               const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-              let v = gray * contrast + intercept;
+              let v = (gray - minG) * gain + 15;
               v = v < 0 ? 0 : (v > 255 ? 255 : v);
               d[i] = d[i + 1] = d[i + 2] = v;
             }
@@ -2527,36 +2734,75 @@
       }
     }
 
+    async function createSafeTesseractWorker(lang, logger) {
+      const baseOpts = {
+        workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
+        corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js',
+        langPath: 'https://tessdata.projectnaptha.com/4.0.0_fast',
+        logger,
+        errorHandler: (err) => { console.warn('OCR worker error:', err); }
+      };
+      try {
+        return await Tesseract.createWorker(lang, 1, baseOpts);
+      } catch (firstErr) {
+        console.warn('Primary OCR worker failed, retrying with cache disabled:', firstErr);
+        return await Tesseract.createWorker(lang, 1, { ...baseOpts, cacheMethod: 'none' });
+      }
+    }
+
     async function runRealOCR() {
-      if (!state.uploadedImageSrc) return;
+      if (!state.uploadedImageSrc) {
+        showToast('กรุณาเลือกรูปบิลก่อนกดอ่าน OCR');
+        return;
+      }
       const overlay = document.getElementById('scannerOverlay');
       const statusText = document.getElementById('ocrStatusText');
       const progressBar = document.getElementById('ocrProgressBar');
       const rawBox = document.getElementById('rawOcrBox');
       const rawText = document.getElementById('rawOcrText');
+      const btnRun = document.getElementById('btnRunOCR');
 
       overlay.classList.remove('hidden');
-      progressBar.style.width = '10%';
-      statusText.textContent = 'กำลังโหลดเอนจิน OCR ภาษาไทย/อังกฤษ...';
+      if (btnRun) btnRun.disabled = true;
+      progressBar.style.width = '6%';
+      statusText.textContent = 'กำลังเตรียมเอนจิน OCR...';
 
+      let worker = null;
       try {
         if (typeof Tesseract === 'undefined') {
-          throw new Error('OCR library unavailable');
+          throw new Error('โหลดไลบรารี Tesseract.js ไม่สำเร็จ (ตรวจสอบอินเทอร์เน็ตหรือปิด AdBlock)');
         }
         let currentPass = 1;
         const totalPass = state.ocrMode === 'pair' ? 2 : 1;
-        const worker = await Tesseract.createWorker('tha+eng', 1, {
-          logger: m => {
-            if (m.status === 'recognizing text') {
-              const localPct = Math.round(m.progress * 100);
-              const totalPct = Math.round((((currentPass - 1) + m.progress) / totalPass) * 100);
-              progressBar.style.width = Math.max(15, totalPct) + '%';
-              statusText.textContent = totalPass === 2
-                ? `กำลังอ่านใบที่ ${currentPass}/2 (${currentPass === 1 ? 'ด้านบน' : 'ด้านล่าง'})... ${localPct}%`
-                : `กำลังอ่านตัวเลขจากใบชั่ง... ${localPct}%`;
-            }
+        const logger = (m) => {
+          const p = Math.round((m.progress || 0) * 100);
+          if (m.status === 'loading tesseract core') {
+            progressBar.style.width = Math.max(8, Math.round(p * 0.2)) + '%';
+            statusText.textContent = `กำลังโหลดแกนประมวลผล... ${p}%`;
+          } else if (m.status === 'loading language traineddata') {
+            progressBar.style.width = Math.max(20, 20 + Math.round(p * 0.28)) + '%';
+            statusText.textContent = `กำลังโหลดชุดภาษา... ${p}% (ครั้งแรกอาจใช้เวลา 5–15 วิ)`;
+          } else if (m.status === 'initializing api' || m.status === 'initializing tesseract') {
+            progressBar.style.width = '50%';
+            statusText.textContent = 'กำลังเริ่มต้นตัวอ่านข้อความ...';
+          } else if (m.status === 'recognizing text') {
+            const totalPct = 50 + Math.round((((currentPass - 1) + (m.progress || 0)) / totalPass) * 50);
+            progressBar.style.width = Math.max(52, totalPct) + '%';
+            statusText.textContent = totalPass === 2
+              ? `กำลังอ่านใบที่ ${currentPass}/2 (${currentPass === 1 ? 'ด้านบน' : 'ด้านล่าง'})... ${p}%`
+              : `กำลังอ่านตัวเลขจากใบชั่ง... ${p}%`;
           }
-        });
+        };
+
+        let usedLang = 'tha+eng';
+        try {
+          worker = await createSafeTesseractWorker('tha+eng', logger);
+        } catch (thaErr) {
+          console.warn('tha+eng failed, falling back to eng only:', thaErr);
+          usedLang = 'eng';
+          statusText.textContent = 'โหลดภาษาไทยไม่สำเร็จ กำลังสลับเป็นโหมดอ่านตัวเลข (ENG)...';
+          worker = await createSafeTesseractWorker('eng', logger);
+        }
         await worker.setParameters({ user_defined_dpi: '300' });
 
         if (state.ocrMode === 'pair') {
@@ -2567,14 +2813,9 @@
           const res1 = await worker.recognize(topUrl);
           currentPass = 2;
           const res2 = await worker.recognize(bottomUrl);
-          await worker.terminate();
 
           rawBox.classList.remove('hidden');
-          rawText.textContent = `=== ใบที่ 1 (ด้านบน) ===
-${res1.data.text || '(ว่าง)'}
-
-=== ใบที่ 2 (ด้านล่าง) ===
-${res2.data.text || '(ว่าง)'}`;
+          rawText.textContent = `[โหมดภาษา: ${usedLang}]\n=== ใบที่ 1 (ด้านบน) ===\n${res1.data.text || '(ไม่พบข้อความ)'}\n\n=== ใบที่ 2 (ด้านล่าง) ===\n${res2.data.text || '(ไม่พบข้อความ)'}`;
 
           const b1 = parseThaiBillText(res1.data.text || '');
           const b2 = parseThaiBillText(res2.data.text || '');
@@ -2582,29 +2823,39 @@ ${res2.data.text || '(ว่าง)'}`;
           state.activeQueueIdx = 0;
           fillForm(b1);
           renderQueueButtons();
-          showToast('แยกอ่านบิลคู่ 2 ใบเรียบร้อย! กดสลับตรวจสอบแต่ละใบแล้วบันทึกทีเดียวได้');
+          showToast(usedLang === 'eng'
+            ? 'อ่านบิลคู่โหมดตัวเลขแล้ว กรุณาตรวจสอบชื่อ/แปลงก่อนบันทึก'
+            : 'แยกอ่านบิลคู่ 2 ใบเรียบร้อย! กดสลับตรวจสอบแต่ละใบได้');
         } else {
           const fullUrl = await cropImageHalf(state.uploadedImageSrc, 0.0, 1.0, state.rotation);
           const { data: { text } } = await worker.recognize(fullUrl);
-          await worker.terminate();
 
           rawBox.classList.remove('hidden');
-          rawText.textContent = text || '(ไม่พบข้อความที่อ่านได้)';
+          rawText.textContent = `[โหมดภาษา: ${usedLang}]\n${text || '(ไม่พบข้อความที่อ่านได้ — ลองหมุนรูปหรือถ่ายให้ชัดขึ้น)'}`;
 
           const parsed = parseThaiBillText(text || '');
           state.parsedQueue = [];
           state.activeQueueIdx = -1;
           renderQueueButtons();
           fillForm(parsed);
-          showToast('อ่านข้อมูลจากรูปเรียบร้อย กรุณาตรวจสอบก่อนบันทึก');
+          showToast(usedLang === 'eng'
+            ? 'อ่านตัวเลขเรียบร้อย (โหมด ENG) กรุณาตรวจสอบก่อนบันทึก'
+            : 'อ่านข้อมูลจากรูปเรียบร้อย กรุณาตรวจสอบก่อนบันทึก');
         }
       } catch (err) {
-        showToast('ไม่สามารถโหลด OCR ออนไลน์ได้ กรุณากรอกข้อมูลหรือกดปุ่มทดลองบิลคู่');
+        console.error('OCR failed:', err);
+        const msg = (err && err.message) ? err.message : String(err || 'Unknown error');
+        rawBox.classList.remove('hidden');
+        rawText.textContent = `เกิดข้อผิดพลาด OCR:\n${msg}`;
+        showToast(`อ่าน OCR ไม่สำเร็จ: ${msg.slice(0, 60)}`);
       } finally {
+        if (worker) {
+          try { await worker.terminate(); } catch (e) {}
+        }
+        if (btnRun) btnRun.disabled = !state.uploadedImageSrc;
         overlay.classList.add('hidden');
       }
     }
-
     function renderQueueButtons() {
       const wrap = document.getElementById('parsedQueueWrap');
       const btnRow = document.getElementById('parsedQueueButtons');
