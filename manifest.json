@@ -1,0 +1,11 @@
+{
+  "name": "ไร่อ้อยโปร — บันทึกบิลอ้อย แบบ อ.๑",
+  "short_name": "ไร่อ้อยโปร",
+  "description": "ระบบลงบิลและบัญชีอ้อย (แบบ อ.๑) พร้อมสแกน OCR บิลคู่ และซิงก์ Google Sheets",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b2416",
+  "theme_color": "#0b2416",
+  "lang": "th"
+}
