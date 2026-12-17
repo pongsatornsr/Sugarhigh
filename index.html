@@ -2938,8 +2938,7 @@
     }
 
     // ==================== AI VISION READER (Gemini, falls back to Tesseract) ====================
-    const GEMINI_API_KEY = 'AQ.Ab8RN6J72IzBQkvNFbmZ53UPGrG5f3v6H_pgvM7OR_ZOHgQOAg';
-    function getAiKey() { return GEMINI_API_KEY.trim(); }
+    // Gemini API key อยู่ใน Google Apps Script (Script Properties) เท่านั้น ไม่เก็บในหน้าเว็บ
 
     function imageRegionJpegB64(dataUrl, rot, top, bottom, maxDim = 1600) {
       return new Promise((resolve, reject) => {
@@ -2972,47 +2971,30 @@
 กฎ: น้ำหนักเป็นตัน 3 ทศนิยม และต้องได้ รวม − รถ = สุทธิ ให้ตรวจตัวเลขซ้ำก่อนตอบ ถ้าอ่านช่องไหนไม่ออกให้ใส่ null`;
 
     async function aiReadBill(dataUrl, rot, top, bottom) {
-      const key = getAiKey();
-      if (!key) throw new Error('ยังไม่ได้ตั้งค่า Gemini API key');
+      if (!state.gasUrl) throw new Error('ยังไม่ได้ตั้งค่า GAS Web App URL (ใช้ AI ผ่าน Google Apps Script)');
       const b64 = await imageRegionJpegB64(dataUrl, rot, top, bottom);
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 45000);
+      const timer = setTimeout(() => ctrl.abort(), 60000);
       try {
-        const models = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'];
-        const errs = [];
-        for (const model of models) {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-          let res;
-          try {
-            res = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-              signal: ctrl.signal,
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: AI_BILL_PROMPT }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
-                generationConfig: { temperature: 0, responseMimeType: 'application/json' }
-              })
-            });
-          } catch (netErr) {
-            errs.push(`${model}: network ${netErr.message}`);
-            continue;
-          }
-          if (!res.ok) {
-            const errBody = await res.text().catch(() => '');
-            console.error(`[Gemini ${model}] HTTP ${res.status}`, errBody);
-            errs.push(`${model}: HTTP ${res.status} ${errBody.slice(0, 200)}`);
-            // 401/403 = ปัญหาที่ key ลองโมเดลอื่นก็ไม่ช่วย
-            if (res.status === 401 || res.status === 403) break;
-            continue; // 400/404/429/503 → ลองโมเดลถัดไป
-          }
-          const data = await res.json();
-          const txt = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
-          const m = txt.match(/\{[\s\S]*\}/);
-          if (!m) { errs.push(`${model}: ตอบรูปแบบไม่ถูกต้อง ${txt.slice(0, 80)}`); continue; }
-          console.info('[Gemini] ใช้โมเดล', model);
-          return JSON.parse(m[0]);
+        const res = await fetch(state.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          signal: ctrl.signal,
+          body: JSON.stringify({ action: 'aiReadBill', prompt: AI_BILL_PROMPT, imageBase64: b64 })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) {
+          console.error('[GAS aiReadBill]', data);
+          throw new Error(String(data && data.error || 'GAS error').slice(0, 300));
         }
-        throw new Error(errs.join(' | '));
+        console.info('[Gemini via GAS] โมเดล:', data.modelUsed);
+        let obj = data.result;
+        if (typeof obj === 'string') {
+          const m = obj.match(/\{[\s\S]*\}/);
+          if (!m) throw new Error('AI ตอบรูปแบบไม่ถูกต้อง: ' + obj.slice(0, 120));
+          obj = JSON.parse(m[0]);
+        }
+        return obj;
       } finally { clearTimeout(timer); }
     }
 
