@@ -2938,7 +2938,7 @@
     }
 
     // ==================== AI VISION READER (Gemini, falls back to Tesseract) ====================
-    const GEMINI_API_KEY = 'AQ.Ab8RN6IONT_U9h7cRIxkioJUU-2JswGKP5aGdPW6XAKSEQDiqg'; // วาง Gemini API Key ของคุณตรงนี้ (ระหว่างเครื่องหมายคำพูด '')
+    const GEMINI_API_KEY = 'AQ.Ab8RN6IONT_U9h7cRIxkioJUU-2JswGKP5aGdPW6XAKSEQDiqg';
     function getAiKey() { return GEMINI_API_KEY.trim(); }
 
     function imageRegionJpegB64(dataUrl, rot, top, bottom, maxDim = 1600) {
@@ -2978,29 +2978,36 @@
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 45000);
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+        const url = 'https://generativelanguage.googleapis.com/v1beta/interactions';
         const res = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': key
+          },
           signal: ctrl.signal,
           body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: AI_BILL_PROMPT },
-                { inline_data: { mime_type: 'image/jpeg', data: b64 } }
-              ]
-            }],
-            generationConfig: {
-              temperature: 0,
-              responseMimeType: 'application/json'
-            }
+            model: 'gemini-4-hydrogen',
+            input: [
+              { type: 'text', text: AI_BILL_PROMPT },
+              { type: 'image', data: b64, mime_type: 'image/jpeg' }
+            ]
           })
         });
-        if (!res.ok) throw new Error('Gemini HTTP ' + res.status);
+        if (!res.ok) {
+          const errBody = await res.text().catch(() => '');
+          throw new Error(`Gemini HTTP ${res.status}: ${errBody.slice(0, 160)}`);
+        }
         const data = await res.json();
-        const txt = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+        const txt = (data.outputs || [])
+          .filter(o => o.type === 'text' || o.text)
+          .map(o => o.text || '')
+          .join('')
+          || data.output_text
+          || (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('')
+          || '';
         const m = txt.match(/\{[\s\S]*\}/);
-        if (!m) throw new Error('Gemini ตอบรูปแบบไม่ถูกต้อง');
+        if (!m) throw new Error('Gemini ตอบรูปแบบไม่ถูกต้อง: ' + txt.slice(0, 120));
         return JSON.parse(m[0]);
       } finally { clearTimeout(timer); }
     }
