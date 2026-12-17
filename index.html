@@ -2753,14 +2753,13 @@
         qrCode: qrData.qrCode || ''
       };
     }
-    function cropImageHalf(dataUrl, topRatio, bottomRatio, rotationDeg) {
+    function cropImageRegion(dataUrl, topRatio, bottomRatio, rotationDeg, leftRatio = 0.0, rightRatio = 1.0, opts = {}) {
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => {
           const rot = ((rotationDeg || 0) % 360 + 360) % 360;
           const swap = rot === 90 || rot === 270;
-          // Downscale very large phone photos safely so iOS Safari doesn't hit canvas memory limits
-          const maxInputDim = 1800;
+          const maxInputDim = 2000;
           const baseScale = Math.min(1, maxInputDim / Math.max(img.width, img.height));
           const drawW = Math.max(1, Math.round(img.width * baseScale));
           const drawH = Math.max(1, Math.round(img.height * baseScale));
@@ -2775,20 +2774,25 @@
           fctx.rotate((rot * Math.PI) / 180);
           fctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
 
+          const sx = Math.round(fullCanvas.width * leftRatio);
           const sy = Math.round(fullCanvas.height * topRatio);
-          const sh = Math.round(fullCanvas.height * (bottomRatio - topRatio));
-          const targetW = fullCanvas.width < 1100 ? Math.min(1.6, 1100 / fullCanvas.width) : 1;
-          const outW = Math.max(1, Math.round(fullCanvas.width * targetW));
-          const outH = Math.max(1, Math.round(Math.max(1, sh) * targetW));
+          const sw = Math.max(1, Math.round(fullCanvas.width * (rightRatio - leftRatio)));
+          const sh = Math.max(1, Math.round(fullCanvas.height * (bottomRatio - topRatio)));
+
+          const minW = opts.upscaleMinW || 1100;
+          const scale = sw < minW ? Math.min(2.6, minW / sw) : 1;
+          const outW = Math.max(1, Math.round(sw * scale));
+          const outH = Math.max(1, Math.round(sh * scale));
+
           const outCanvas = document.createElement('canvas');
           outCanvas.width = outW;
           outCanvas.height = outH;
           const octx = outCanvas.getContext('2d');
           octx.fillStyle = '#ffffff';
           octx.fillRect(0, 0, outW, outH);
-          octx.drawImage(fullCanvas, 0, sy, fullCanvas.width, Math.max(1, sh), 0, 0, outW, outH);
+          octx.drawImage(fullCanvas, sx, sy, sw, sh, 0, 0, outW, outH);
 
-          // Gentle auto-level grayscale (preserves faint dot-matrix strokes & decimal points)
+          // Gentle auto-level grayscale; optional crisp binary boost for small digits
           try {
             const imgData = octx.getImageData(0, 0, outW, outH);
             const d = imgData.data;
@@ -2799,11 +2803,18 @@
               if (g > maxG) maxG = g;
             }
             const range = Math.max(60, maxG - minG);
-            const gain = Math.min(1.35, 225 / range);
+            const gain = Math.min(1.45, 235 / range);
+            const useBinarize = Boolean(opts.binarize);
+            const threshold = minG + range * 0.60;
             for (let i = 0; i < d.length; i += 4) {
               const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-              let v = (gray - minG) * gain + 15;
-              v = v < 0 ? 0 : (v > 255 ? 255 : v);
+              let v;
+              if (useBinarize) {
+                v = gray < threshold ? 0 : 255;
+              } else {
+                v = (gray - minG) * gain + 12;
+                v = v < 0 ? 0 : (v > 255 ? 255 : v);
+              }
               d[i] = d[i + 1] = d[i + 2] = v;
             }
             octx.putImageData(imgData, 0, 0);
@@ -2816,6 +2827,9 @@
       });
     }
 
+    function cropImageHalf(dataUrl, topRatio, bottomRatio, rotationDeg) {
+      return cropImageRegion(dataUrl, topRatio, bottomRatio, rotationDeg, 0.0, 1.0);
+    }
     function readCurrentFormObject() {
       return {
         billNo: document.getElementById('f_billNo').value.trim(),
@@ -2947,14 +2961,53 @@
         } else {
           statusText.textContent = 'กำลังสแกน QR Code บนใบชั่ง...';
           const qrList = await decodeQrCodesFromCanvas(state.uploadedImageSrc, state.rotation);
-          const fullUrl = await cropImageHalf(state.uploadedImageSrc, 0.0, 1.0, state.rotation);
-          const { data: { text } } = await worker.recognize(fullUrl);
+
+          // Pass 1: Full bill (Thai+Eng)
+          progressBar.style.width = '54%';
+          statusText.textContent = 'กำลังอ่านข้อมูลรวมทั้งใบ...';
+          const fullUrl = await cropImageRegion(state.uploadedImageSrc, 0.0, 1.0, state.rotation, 0.0, 1.0);
+          const { data: { text: fullText } } = await worker.recognize(fullUrl);
+
+          // Pass 2: Focused middle row (plate, times, farmerId, weighInNo)
+          progressBar.style.width = '72%';
+          statusText.textContent = 'กำลังอ่านแถวทะเบียนรถและเวลา...';
+          const rowUrl = await cropImageRegion(state.uploadedImageSrc, 0.25, 0.44, state.rotation, 0.01, 0.96, { upscaleMinW: 1500 });
+          await worker.setParameters({ tessedit_pageseg_mode: '6', user_defined_dpi: '300' });
+          const { data: { text: rowText } } = await worker.recognize(rowUrl);
+
+          // Pass 3: Focused right-side weight box (numeric whitelist ONLY for maximum dot-matrix accuracy)
+          progressBar.style.width = '86%';
+          statusText.textContent = 'กำลังอ่านตัวเลขน้ำหนักสุทธิ...';
+          const weightUrl = await cropImageRegion(state.uploadedImageSrc, 0.35, 0.60, state.rotation, 0.60, 0.97, { upscaleMinW: 1100, binarize: true });
+          await worker.setParameters({
+            tessedit_pageseg_mode: '6',
+            tessedit_char_whitelist: '0123456789., '
+          });
+          const { data: { text: weightText } } = await worker.recognize(weightUrl);
+
+          // Reset whitelist for safety
+          await worker.setParameters({ tessedit_char_whitelist: '', tessedit_pageseg_mode: '3' });
+
+          // Combine intelligently: weights prioritize the crisp dedicated numeric box
+          const combinedText = [fullText || '', rowText || '', weightText || ''].join('\n');
+          const parsed = parseThaiBillText(combinedText, qrList);
+          const weightOnly = extractValidWeights(normalizeOcrText(weightText || ''));
+          if (weightOnly.gross && weightOnly.tare && weightOnly.net) {
+            parsed.grossWeight = weightOnly.gross;
+            parsed.tareWeight = weightOnly.tare;
+            parsed.netWeight = weightOnly.net;
+          }
+          // Try extracting plate specifically from clean middle row first
+          const rowPlate = extractLicensePlate(rowText || '');
+          if (rowPlate) parsed.plate = rowPlate;
+          const rowTimes = [...normalizeOcrText(rowText || '').matchAll(/(\d{2}:\d{2}:\d{2})/g)].map(m => m[1]);
+          if (rowTimes.length >= 1) parsed.timeIn = rowTimes[0];
+          if (rowTimes.length >= 2) parsed.timeOut = rowTimes[1];
 
           rawBox.classList.remove('hidden');
-          const qrInfo = qrList.length ? `\nQR ที่พบ: ${qrList.join(' | ')}` : '\nQR ที่พบ: (ไม่พบ)';
-          rawText.textContent = `[โหมดภาษา: ${usedLang}]${qrInfo}\n${text || '(ไม่พบข้อความที่อ่านได้ — ลองหมุนรูปหรือถ่ายให้ชัดขึ้น)'}`;
+          const qrInfo = qrList.length ? `QR: ${qrList.join(' | ')}` : 'QR: (ไม่พบ)';
+          rawText.textContent = `[${usedLang}] ${qrInfo}\n--- น้ำหนัก (โซนขวา) ---\n${(weightText || '(ว่าง)').trim()}\n--- แถวทะเบียน/เวลา ---\n${(rowText || '(ว่าง)').trim()}\n--- ข้อความรวม ---\n${(fullText || '(ว่าง)').trim()}`;
 
-          const parsed = parseThaiBillText(text || '', qrList);
           state.parsedQueue = [];
           state.activeQueueIdx = -1;
           renderQueueButtons();
@@ -2962,7 +3015,7 @@
           const foundCount = [parsed.billNo, parsed.plate, parsed.grossWeight, parsed.tareWeight, parsed.netWeight].filter(Boolean).length;
           showToast(foundCount >= 4
             ? `อ่านข้อมูลบิลสำเร็จ (${foundCount}/5 ช่องหลัก) กรุณาตรวจสอบก่อนบันทึก`
-            : `อ่านได้บางส่วน (${foundCount}/5 ช่องหลัก) กรุณาดูข้อความดิบและเติมส่วนที่ขาด`);
+            : `อ่านได้บางส่วน (${foundCount}/5 ช่องหลัก) ดูรายละเอียดในกล่องข้อความดิบได้`);
         }
       } catch (err) {
         console.error('OCR failed:', err);
