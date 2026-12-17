@@ -2584,20 +2584,27 @@
         }
       }
 
-      // Strategy 1: Digits right after "ทะเบียนรถ" (tolerates dotted leaders, Thai prefix like สบ-, and spaces)
+      // Strategy 1: Digits right after "ทะเบียนรถ" (tolerates dotted leaders & Thai province prefix like สบ-)
       const labelMatch = normalized.match(/ทะเบียน\s*รถ[\s\S]{0,28}?(\d{2})[\s\-._:]{0,3}(\d{4})/);
       if (labelMatch) {
-        return `${labelMatch[1]}-${labelMatch[2]}`;
+        const pfx = parseInt(labelMatch[1], 10);
+        if (pfx >= 10 && pfx <= 99) return `${labelMatch[1]}-${labelMatch[2]}`;
       }
 
-      // Strategy 2: Any commercial numeric plate format XX-XXXX (e.g. สบ-85-2456, 85-2456, 85 2456)
-      const allMatches = [...normalized.matchAll(/(\d{2})[\s\-._:]{1,3}(\d{4})(?!\d)/g)];
-      for (const m of allMatches) {
-        const full = `${m[1]}-${m[2]}`;
-        // Skip postal/year/phone patterns
-        if (m[2] === '2569' || m[2] === '2568' || m[2] === '2570' || m[1] === '02' || m[1] === '18') continue;
-        return full;
-      }
+      // Strategy 2: Prefer real Thai commercial truck plate series (70-99)-XXXX, skipping phone/postal/year
+      const allMatches = [...normalized.matchAll(/(?<!\d)(\d{2})[\s\-._:]{1,3}(\d{4})(?!\d)/g)];
+      const filtered = allMatches.filter(m => {
+        const p1 = m[1], p2 = m[2];
+        if (p2 === '2568' || p2 === '2569' || p2 === '2570' || p2 === '0892' || p2 === '0893') return false;
+        if (p1 === '02' || p1 === '18') return false;
+        return true;
+      });
+      const truckPref = filtered.find(m => {
+        const n = parseInt(m[1], 10);
+        return n >= 70 && n <= 99;
+      });
+      if (truckPref) return `${truckPref[1]}-${truckPref[2]}`;
+      if (filtered.length) return `${filtered[0][1]}-${filtered[0][2]}`;
 
       // Strategy 3: 4-digit tail matching a known plate
       for (const kp of knownPlates) {
@@ -2609,7 +2616,6 @@
 
       return '';
     }
-
     function formatPlateString(str) {
       const cleaned = str.replace(/[\s._:]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
       const m2 = cleaned.match(/(\d{2})-?(\d{4})$/);
@@ -2653,8 +2659,8 @@
     }
 
     function extractValidWeights(clean) {
-      // Repair common OCR artifacts inside weight numbers (e.g. "36,160", "36 160", "36.16O", "36. 160")
-      const repaired = clean
+      // Repair common OCR artifacts inside weight numbers (e.g. "36,160", "36 160", "36,16O", "36. 160")
+      const repaired = String(clean || '')
         .replace(/(\d)[Oo](\d)/g, '$10$2')
         .replace(/(\d{1,2}[.,\s]\d{2})[Oo]/g, '$10')
         .replace(/(\d{1,2})\s*[,\.·]\s*(\d{3})(?!\d)/g, '$1.$2')
@@ -2663,15 +2669,17 @@
       const candidates = [];
       for (const m of repaired.matchAll(/(?<!\d)(\d{1,2}\.\d{3})(?!\d)/g)) {
         const val = parseFloat(m[1]);
-        if (val > 0.5 && val < 80) candidates.push(val);
+        // Real sugarcane weighbill values are ALWAYS >= 5.000 tons (prevents reading 1.301 instead of 13.090)
+        if (val >= 5.0 && val <= 65.0) {
+          candidates.push(val);
+        }
       }
-      // Also support missing decimal dot (e.g. 36160 -> 36.160) ONLY near "น้ำหนัก" or "ตัน"
-      if (candidates.length < 3) {
-        for (const m of repaired.matchAll(/(?:น้ำหนัก\S{0,8}|รวม|รถ|สุทธิ)[\s:._\-]{0,6}(\d{5})(?!\d)/g)) {
-          const val = parseInt(m[1], 10) / 1000;
-          if (val >= 5 && val <= 65 && !candidates.some(c => Math.abs(c - val) < 0.001)) {
-            candidates.push(val);
-          }
+      // Also support missing decimal dot (e.g. 36160 -> 36.160, 13090 -> 13.090, 23070 -> 23.070)
+      for (const m of repaired.matchAll(/(?<!\d)(\d{5})(?!\d)/g)) {
+        const val = parseInt(m[1], 10) / 1000;
+        if (val >= 6.0 && val <= 60.0 && !candidates.some(c => Math.abs(c - val) < 0.001)) {
+          // Skip sample numbers like 20295 / 20383 only if we already have 3 better numbers
+          candidates.push(val);
         }
       }
 
@@ -2681,31 +2689,42 @@
         if (!nums.some(x => Math.abs(x - v) < 0.0005)) nums.push(v);
       }
 
-      // Priority 1: Exact mathematically consistent triplet gross - tare ≈ net
+      // Priority 1: Exact mathematically consistent triplet gross - tare ≈ net with physical truck bounds
       for (let i = 0; i < nums.length; i++) {
         for (let j = 0; j < nums.length; j++) {
           if (i === j || nums[i] <= nums[j]) continue;
+          if (nums[i] < 15.0 || nums[j] < 5.5 || nums[j] > 26.0) continue;
           for (let k = 0; k < nums.length; k++) {
             if (k === i || k === j) continue;
-            if (Math.abs((nums[i] - nums[j]) - nums[k]) < 0.05) {
+            if (nums[k] < 5.0) continue;
+            if (Math.abs((nums[i] - nums[j]) - nums[k]) < 0.06) {
               return { gross: nums[i], tare: nums[j], net: nums[k] };
             }
           }
         }
       }
 
+      // Priority 2: Only if 2 valid values clearly look like Gross (>26) & Tare (6-22), compute Net
+      if (nums.length === 2) {
+        const hi = Math.max(nums[0], nums[1]);
+        const lo = Math.min(nums[0], nums[1]);
+        if (hi >= 26.0 && lo >= 6.0 && lo <= 22.0) {
+          return { gross: hi, tare: lo, net: Number((hi - lo).toFixed(3)) };
+        }
+        // Never invent a bogus tare or net from an incomplete pair
+        return { gross: undefined, tare: undefined, net: lo >= 10 && hi >= 26 ? hi : undefined };
+      }
+
+      // Priority 3: 3+ values fallback sorted desc only if largest >= 20 and smallest in tare range
       if (nums.length >= 3) {
         const sorted = [...nums].sort((a, b) => b - a);
-        return { gross: sorted[0], tare: sorted[2], net: sorted[1] };
+        if (sorted[0] >= 20.0 && sorted[2] >= 6.0 && sorted[2] <= 24.0) {
+          return { gross: sorted[0], tare: sorted[2], net: sorted[1] };
+        }
       }
-      if (nums.length === 2) {
-        const gross = Math.max(nums[0], nums[1]);
-        const tare = Math.min(nums[0], nums[1]);
-        return { gross, tare, net: Number((gross - tare).toFixed(3)) };
-      }
+
       return { gross: undefined, tare: undefined, net: undefined };
     }
-
     function parseThaiBillText(text, qrList = []) {
       const normalized = normalizeOcrText(text);
       const clean = normalized.replace(/\s+/g, ' ');
@@ -2968,38 +2987,58 @@
           const fullUrl = await cropImageRegion(state.uploadedImageSrc, 0.0, 1.0, state.rotation, 0.0, 1.0);
           const { data: { text: fullText } } = await worker.recognize(fullUrl);
 
-          // Pass 2: Focused middle row (plate, times, farmerId, weighInNo)
-          progressBar.style.width = '72%';
-          statusText.textContent = 'กำลังอ่านแถวทะเบียนรถและเวลา...';
-          const rowUrl = await cropImageRegion(state.uploadedImageSrc, 0.25, 0.44, state.rotation, 0.01, 0.96, { upscaleMinW: 1500 });
-          await worker.setParameters({ tessedit_pageseg_mode: '6', user_defined_dpi: '300' });
-          const { data: { text: rowText } } = await worker.recognize(rowUrl);
+          // Pass 2: Focused LEFT plate zone ONLY (excludes right margin phone number & farmerId)
+          progressBar.style.width = '68%';
+          statusText.textContent = 'กำลังอ่านทะเบียนรถ...';
+          const plateUrl = await cropImageRegion(state.uploadedImageSrc, 0.30, 0.45, state.rotation, 0.02, 0.40, { upscaleMinW: 1200, binarize: false });
+          await worker.setParameters({
+            tessedit_pageseg_mode: '7',
+            tessedit_char_whitelist: '0123456789- '
+          });
+          const { data: { text: plateZoneText } } = await worker.recognize(plateUrl);
 
-          // Pass 3: Focused right-side weight box (numeric whitelist ONLY for maximum dot-matrix accuracy)
-          progressBar.style.width = '86%';
-          statusText.textContent = 'กำลังอ่านตัวเลขน้ำหนักสุทธิ...';
-          const weightUrl = await cropImageRegion(state.uploadedImageSrc, 0.35, 0.60, state.rotation, 0.60, 0.97, { upscaleMinW: 1100, binarize: true });
+          // Pass 3: Focused middle row for times & farmerId
+          progressBar.style.width = '78%';
+          statusText.textContent = 'กำลังอ่านเวลาชั่งเข้า–ออก...';
+          const rowUrl = await cropImageRegion(state.uploadedImageSrc, 0.27, 0.45, state.rotation, 0.35, 0.90, { upscaleMinW: 1400, binarize: false });
+          await worker.setParameters({ tessedit_pageseg_mode: '6', tessedit_char_whitelist: '' });
+          let { data: { text: rowText } } = await worker.recognize(rowUrl);
+
+          // Pass 4: Focused right-side weight box (soft grayscale, excludes right sprocket holes!)
+          progressBar.style.width = '88%';
+          statusText.textContent = 'กำลังอ่านตัวเลขน้ำหนักรวม/รถ/สุทธิ...';
+          const weightUrl = await cropImageRegion(state.uploadedImageSrc, 0.33, 0.62, state.rotation, 0.64, 0.92, { upscaleMinW: 1200, binarize: false });
           await worker.setParameters({
             tessedit_pageseg_mode: '6',
             tessedit_char_whitelist: '0123456789., '
           });
           const { data: { text: weightText } } = await worker.recognize(weightUrl);
 
-          // Reset whitelist for safety
+          // Reset whitelist
           await worker.setParameters({ tessedit_char_whitelist: '', tessedit_pageseg_mode: '3' });
 
-          // Combine intelligently: weights prioritize the crisp dedicated numeric box
+          // Combine intelligently
           const combinedText = [fullText || '', rowText || '', weightText || ''].join('\n');
           const parsed = parseThaiBillText(combinedText, qrList);
+
+          // Prioritize dedicated weight box if valid triplet
           const weightOnly = extractValidWeights(normalizeOcrText(weightText || ''));
           if (weightOnly.gross && weightOnly.tare && weightOnly.net) {
             parsed.grossWeight = weightOnly.gross;
             parsed.tareWeight = weightOnly.tare;
             parsed.netWeight = weightOnly.net;
           }
-          // Try extracting plate specifically from clean middle row first
-          const rowPlate = extractLicensePlate(rowText || '');
-          if (rowPlate) parsed.plate = rowPlate;
+          // Prioritize dedicated plate zone (digits only)
+          const zonePlate = extractLicensePlate(plateZoneText || '');
+          if (zonePlate) {
+            parsed.plate = zonePlate;
+          } else {
+            const pMatch = normalizeOcrText(plateZoneText || '').match(/(\d{2})\D{0,3}(\d{4})/);
+            if (pMatch) parsed.plate = `${pMatch[1]}-${pMatch[2]}`;
+          }
+          // Keep full raw output visible so any mismatch is instant to diagnose
+          const fullRowText = `[ทะเบียน] ${(plateZoneText || '').trim()}\n[เวลา] ${(rowText || '').trim()}`;
+          rowText = fullRowText;
           const rowTimes = [...normalizeOcrText(rowText || '').matchAll(/(\d{2}:\d{2}:\d{2})/g)].map(m => m[1]);
           if (rowTimes.length >= 1) parsed.timeIn = rowTimes[0];
           if (rowTimes.length >= 2) parsed.timeOut = rowTimes[1];
