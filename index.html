@@ -3495,7 +3495,13 @@
           const remote = data.bills.map(b => ({ ...b, synced: true }));
           const remoteIds = new Set(remote.map(b => String(b.id)));
           // เก็บบิลในเครื่องที่ยังไม่ขึ้น Sheet (หรือเพิ่งบันทึกระหว่างรอดึง) ไว้ ไม่ให้ถูกทับ
-          const keep = state.bills.filter(b => !remoteIds.has(String(b.id)) && (b.synced === false || (b.savedAt || 0) >= pullT0));
+          const keep = state.bills.filter(b => {
+            if (remoteIds.has(String(b.id))) return false;
+            if (b.synced === false || (b.savedAt || 0) >= pullT0) return true;
+            // ระบุว่า synced แล้ว แต่ Sheet ไม่มี (เขียนไม่เข้าจริง/ถูกทับ) → ไม่ทิ้ง ตั้งให้ส่งซ้ำ
+            if (b.synced === true) { b.synced = false; return true; }
+            return false;   // บิลตัวอย่าง (ไม่มี flag synced)
+          });
           state.bills = [...keep, ...remote];
         }
         if (Array.isArray(data.rates) && data.rates.length > 0) state.rates = data.rates;
@@ -3681,7 +3687,8 @@
               return;
             }
             if (state.bills.some(b => String(b.billNo) === billNo && b.date === item.date)) {
-              skipped.push(`#${billNo} (มีบิลนี้ในวันเดียวกันอยู่แล้ว)`);
+              skipped.push(`#${billNo} (เลขบิลซ้ำกับที่มีอยู่แล้ววันเดียวกัน — ตรวจเลขบิล/วันที่)`);
+              remaining.push(item);           // ไม่ทิ้งใบนี้เงียบๆ เก็บไว้ในคิวให้แก้ต่อ
               return;
             }
             const rec = {
@@ -3835,7 +3842,9 @@
       });
       document.getElementById('btnExportCsv').addEventListener('click', exportCSV);
       document.getElementById('btnResetDemoData').addEventListener('click', () => {
-        if (!confirm('ล้างบิลทั้งหมดบนเครื่องนี้ แล้วใช้ข้อมูลตัวอย่างแทน ต้องการทำต่อไหม?')) return;
+        const unsynced = state.bills.filter(b => b.synced === false).length;
+        const warn = unsynced ? `\n\n⚠ มี ${unsynced} บิลที่ยังไม่ขึ้น Google Sheets บิลเหล่านี้จะหายถาวร` : '';
+        if (!confirm('ล้างบิลทั้งหมดบนเครื่องนี้ แล้วใช้ข้อมูลตัวอย่างแทน ต้องการทำต่อไหม?' + warn)) return;
         state.bills = structuredClone(INITIAL_BILLS);
         saveState();
         renderLedger();
@@ -3880,9 +3889,17 @@
       document.getElementById('btnGasPull').addEventListener('click', () => { if (confirm('ข้อมูลบนเครื่องนี้จะถูกแทนที่ด้วยข้อมูลจาก Google Sheet ต้องการทำต่อไหม?')) gasPull(); });
       document.getElementById('btnGasPush').addEventListener('click', async () => {
         if (!state.gasUrl) { showToast('กรุณาบันทึก GAS Web App URL ก่อน'); return; }
-        if (!confirm('ข้อมูลใน Google Sheet จะถูกแทนที่ด้วยข้อมูลบนเครื่องนี้ ต้องการทำต่อไหม?')) return;
-        const res = await gasPost({ action: 'syncAll', bills: state.bills, rates: state.rates, settings: state.settings });
-        if (res && res.ok) { state.bills.forEach(b => { b.synced = true; }); saveState(); showToast('ส่งข้อมูลทั้งหมดขึ้น Google Sheets เรียบร้อย'); }
+        if (!confirm('ส่งบิล/เรท/ตั้งค่าบนเครื่องนี้ขึ้น Google Sheets (เพิ่มและอัปเดตเท่านั้น ไม่ลบข้อมูลเดิมใน Sheet) ต้องการทำต่อไหม?')) return;
+        // ไม่ใช้ syncAll เพราะมันล้างแถวทั้งชีตแล้วเขียนทับด้วยข้อมูลเครื่องนี้ → บิลที่เครื่องนี้ไม่มีจะหายถาวร
+        let fail = 0;
+        for (const b of state.bills.filter(x => x.synced !== undefined || x.savedAt)) {
+          const r = await gasPost({ action: 'saveBill', bill: b, imageBase64: '' });
+          if (r && r.ok) b.synced = true; else fail++;
+        }
+        for (const rt of state.rates) { const r = await gasPost({ action: 'saveRate', rate: rt }); if (!(r && r.ok)) fail++; }
+        const rs = await gasPost({ action: 'saveSettings', settings: state.settings }); if (!(rs && rs.ok)) fail++;
+        saveState();
+        showToast(fail ? `ส่งไม่สำเร็จ ${fail} รายการ ลองกดอีกครั้ง` : 'ส่งข้อมูลทั้งหมดขึ้น Google Sheets เรียบร้อย (ไม่ลบของเดิม)');
       });
 
       document.querySelectorAll('[data-newbill]').forEach(b => b.addEventListener('click', () => { resetForm(); switchTab('scan'); }));
