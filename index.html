@@ -1517,6 +1517,18 @@
     const RATES_KEY = 'raioi_pro_rates_v3';
     const GAS_URL_KEY = 'raioi_pro_gas_url_v1';
 
+    // ชื่อคนขับ/ชื่อเรียกรถ (แก้ตรงนี้ได้เลย: 'ทะเบียน': 'ชื่อ')
+    const PLATE_NAMES = {
+      '85-0675': 'เล่1',
+      '85-4797': 'เล่2',
+      '85-5008': 'บิว1',
+      '85-5010': 'บิว2',
+      '85-2456': 'โพธิ์'
+    };
+    const PLATE_NAME_BY_DIGITS = Object.fromEntries(Object.entries(PLATE_NAMES).map(([k, v]) => [k.replace(/\D/g, ''), v]));
+    function plateName(plate) { return PLATE_NAME_BY_DIGITS[String(plate || '').replace(/\D/g, '')] || ''; }
+    function plateLabel(plate) { return plateName(plate) || String(plate || ''); }
+
     let state = {
       bills: [],
       rates: [],
@@ -1767,7 +1779,7 @@
       wrap.innerHTML = rows.map(g => `
         <button type="button" data-gkey="${escapeHtml(g.key)}" class="block w-full rounded-xl border border-emerald-950/10 bg-white p-3 text-left active:bg-emerald-50">
           <div class="flex items-center justify-between gap-3">
-            <div class="min-w-0"><div class="truncate font-bold text-emerald-950">${escapeHtml(g.name)}</div><div class="text-xs text-slate-500">${g.trips} เที่ยว • ค่าตัด ${fmtBaht(g.income)}</div></div>
+            <div class="min-w-0"><div class="truncate font-bold text-emerald-950">${escapeHtml(isPlot ? g.name : plateLabel(g.name))}</div><div class="text-xs text-slate-500">${g.trips} เที่ยว • ค่าตัด ${fmtBaht(g.income)}</div></div>
             <div class="shrink-0 text-right"><span class="text-xl font-extrabold text-emerald-700 tabular-nums">${fmtTon(g.net)}</span> <span class="text-xs text-slate-500">ตัน</span></div>
           </div>
           <div class="mt-2 h-2 overflow-hidden rounded-full bg-emerald-100"><div class="h-full rounded-full bg-emerald-500" style="width:${Math.max(3, g.net / max * 100)}%"></div></div>
@@ -2040,7 +2052,7 @@
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <span class="font-bold text-emerald-950 truncate">${escapeHtml(b.plate)}</span>
+                <span class="font-bold text-emerald-950 truncate">${escapeHtml(plateLabel(b.plate))}</span>
                 <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${b.caneType === 'อ้อยสด' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(b.caneType)}</span>
               </div>
               <div class="text-xs text-emerald-900/60 truncate">${formatThaiDate(b.date)} • ${escapeHtml(b.plotName || 'ไม่ระบุแปลง')} • ค่าตัด ${getBillCutRate(b)} บ./ต.</div>
@@ -2078,7 +2090,7 @@
         .sort((a, b) => b.weight - a.weight);
 
       const hasData = entries.length > 0;
-      const plates = hasData ? entries.map(e => e.plate) : ['ยังไม่มีข้อมูล'];
+      const plates = hasData ? entries.map(e => plateLabel(e.plate)) : ['ยังไม่มีข้อมูล'];
       const values = hasData ? entries.map(e => e.weight) : [0];
       const totalWeight = values.reduce((sum, v) => sum + v, 0);
       const maxVal = hasData ? Math.max(...values, 0) : 0;
@@ -2210,7 +2222,7 @@
               titleFont: { family: 'Noto Sans Thai', size: 13, weight: 700 },
               bodyFont: { family: 'Inter', size: 12, weight: 500 },
               callbacks: {
-                title: (items) => `รถทะเบียน ${items[0].label}`,
+                title: (items) => `รถ ${items[0].label}`,
                 label: (c) => {
                   const val = Number(c.raw || 0);
                   const pct = totalWeight > 0 ? (val / totalWeight) * 100 : 0;
@@ -2257,7 +2269,7 @@
 
       let list = state.bills.filter(b => {
         const matchType = type === 'ALL' || b.caneType === type;
-        const matchQ = !q || [b.billNo, b.plate, b.owner, b.plotName, b.weighInNo, b.sampleNo, b.qrCode].some(v => String(v || '').toLowerCase().includes(q));
+        const matchQ = !q || [b.billNo, b.plate, plateName(b.plate), b.owner, b.plotName, b.weighInNo, b.sampleNo, b.qrCode].some(v => String(v || '').toLowerCase().includes(q));
         return matchType && matchQ;
       });
 
@@ -2296,7 +2308,7 @@
         <tr class="transition hover:bg-emerald-50/50">
           <td class="px-4 py-3 font-extrabold text-emerald-950 tabular-nums">#${escapeHtml(b.billNo)}</td>
           <td class="px-4 py-3 text-xs text-slate-700 whitespace-nowrap">${formatThaiDate(b.date)}</td>
-          <td class="px-4 py-3 whitespace-nowrap"><div class="font-bold text-slate-900">${escapeHtml(b.plate)}</div><div class="text-[11px] text-slate-500">${escapeHtml(b.owner)} • <span class="text-amber-700 font-semibold">${escapeHtml(b.plotName || '-')} (${getBillCutRate(b)} บ./ต.)</span></div></td>
+          <td class="px-4 py-3 whitespace-nowrap"><div class="font-bold text-slate-900">${escapeHtml(plateLabel(b.plate))}${plateName(b.plate) ? ' <span class="text-[11px] font-normal text-slate-500">' + escapeHtml(b.plate) + '</span>' : ''}</div><div class="text-[11px] text-slate-500">${escapeHtml(b.owner)} • <span class="text-amber-700 font-semibold">${escapeHtml(b.plotName || '-')} (${getBillCutRate(b)} บ./ต.)</span></div></td>
           <td class="px-4 py-3 text-xs text-slate-600 tabular-nums whitespace-nowrap">${escapeHtml(b.timeIn || '-')} – ${escapeHtml(b.timeOut || '-')}</td>
           <td class="px-4 py-3">
             <span class="rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap ${b.caneType === 'อ้อยสด' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(b.caneType)}</span>
@@ -2320,7 +2332,7 @@
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-lg font-extrabold text-emerald-950">${escapeHtml(b.plate)}</span>
+                <span class="text-lg font-extrabold text-emerald-950">${escapeHtml(plateLabel(b.plate))}</span>
                 <span class="rounded-full px-2 py-0.5 text-[11px] font-bold ${b.caneType === 'อ้อยสด' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(b.caneType)}</span>
               </div>
               <div class="mt-1 text-sm text-slate-500">${formatThaiDate(b.date)}${b.plotName ? ' • ' + escapeHtml(b.plotName) : ''}</div>
@@ -2379,8 +2391,8 @@
                   <img src="${window.assetUrl ? window.assetUrl('iconTruck') : './assets/images/icon-3d-truck.webp'}" alt="รถบรรทุกอ้อย" class="icon-3d-img truck-card-3d h-12 w-12" />
                 </div>
                 <div>
-                  <h3 class="text-lg font-extrabold text-emerald-950">${escapeHtml(t.plate)}</h3>
-                  <p class="text-xs text-emerald-900/60">ส่งเข้าโรงงานแล้ว ${t.trips} เที่ยว</p>
+                  <h3 class="text-lg font-extrabold text-emerald-950">${escapeHtml(plateLabel(t.plate))}</h3>
+                  <p class="text-xs text-emerald-900/60">ส่งเข้าโรงงานแล้ว ${t.trips} เที่ยว${plateName(t.plate) ? ' • ' + escapeHtml(t.plate) : ''}</p>
                 </div>
               </div>
               <span class="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">พร้อมใช้งาน</span>
@@ -2434,7 +2446,7 @@
           <div class="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 border-b border-stone-300 pb-3">
             <div>ผู้ว่าจ้าง (ชื่อในบิล): <strong>${escapeHtml(b.owner)}</strong></div>
             <div>ทะเบียนชาวไร่: <strong class="tabular-nums">${escapeHtml(b.farmerId)}</strong> • เลขที่ชั่งเข้า: <strong class="tabular-nums">${escapeHtml(b.weighInNo || '-')}</strong></div>
-            <div>ทะเบียนรถ: <strong class="text-sm">${escapeHtml(b.plate)}</strong></div>
+            <div>ทะเบียนรถ: <strong class="text-sm">${escapeHtml(b.plate)}</strong>${plateName(b.plate) ? ' (' + escapeHtml(plateName(b.plate)) + ')' : ''}</div>
             <div>เวลาเข้า: <strong class="tabular-nums">${escapeHtml(b.timeIn || '-')}</strong> น. | ออก: <strong class="tabular-nums">${escapeHtml(b.timeOut || '-')}</strong> น.</div>
           </div>
 
@@ -3355,9 +3367,9 @@
     function exportCSV() {
       const list = getFilteredBills();
       const rate = netRatePerTon();
-      const header = ['เลขที่บิล', 'วันที่', 'ตัวอย่าง', 'โรงงาน', 'ผู้รับจ้าง/เจ้าของบัญชี', 'ผู้ว่าจ้าง(ชื่อในบิล)', 'แปลง', 'ระยะทาง(กม.)', 'ทะเบียนชาวไร่', 'เลขที่ชั่งเข้า', 'ทะเบียนรถ', 'เวลาชั่งเข้า', 'เวลาชั่งออก', 'ประเภทอ้อย', 'รหัสชนิด', 'น้ำหนักรวม(ตัน)', 'น้ำหนักรถ(ตัน)', 'น้ำหนักสุทธิ(ตัน)', 'ค่าตัด(บ./ตัน)', 'ค่าขนส่ง(บ./ตัน)', 'รายได้ค่าตัด(บาท)', 'QR Code'];
+      const header = ['เลขที่บิล', 'วันที่', 'ตัวอย่าง', 'โรงงาน', 'ผู้รับจ้าง/เจ้าของบัญชี', 'ผู้ว่าจ้าง(ชื่อในบิล)', 'แปลง', 'ระยะทาง(กม.)', 'ทะเบียนชาวไร่', 'เลขที่ชั่งเข้า', 'ทะเบียนรถ', 'คนขับ', 'เวลาชั่งเข้า', 'เวลาชั่งออก', 'ประเภทอ้อย', 'รหัสชนิด', 'น้ำหนักรวม(ตัน)', 'น้ำหนักรถ(ตัน)', 'น้ำหนักสุทธิ(ตัน)', 'ค่าตัด(บ./ตัน)', 'ค่าขนส่ง(บ./ตัน)', 'รายได้ค่าตัด(บาท)', 'QR Code'];
       const rows = list.map(b => [
-        b.billNo, b.date, b.sampleNo, b.factory, 'นายเลิศชัย ศรีสวัสดิ์โชคชัย', b.owner, b.plotName || '', b.distanceKm ?? '', b.farmerId, b.weighInNo, b.plate,
+        b.billNo, b.date, b.sampleNo, b.factory, 'นายเลิศชัย ศรีสวัสดิ์โชคชัย', b.owner, b.plotName || '', b.distanceKm ?? '', b.farmerId, b.weighInNo, b.plate, plateName(b.plate),
         b.timeIn, b.timeOut, b.caneType, b.caneCode,
         fmtTon(b.grossWeight), fmtTon(b.tareWeight), fmtTon(b.netWeight),
         getBillCutRate(b), getBillHaulRate(b),
@@ -3385,11 +3397,11 @@
       const pills = document.getElementById('plateQuickPills');
       const plates = [...new Set(state.bills.map(b => (b.plate || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
       if (pdl) {
-        pdl.innerHTML = plates.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+        pdl.innerHTML = plates.map(p => `<option value="${escapeHtml(p)}" label="${escapeHtml(plateLabel(p))}"></option>`).join('');
       }
       if (pills) {
         pills.innerHTML = plates.slice(0, 6).map(p =>
-          `<button type="button" data-quick-plate="${escapeHtml(p)}" class="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-900 hover:bg-emerald-100">${escapeHtml(p)}</button>`
+          `<button type="button" data-quick-plate="${escapeHtml(p)}" class="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-900 hover:bg-emerald-100">${escapeHtml(plateLabel(p))}</button>`
         ).join('');
         pills.querySelectorAll('[data-quick-plate]').forEach(btn => {
           btn.addEventListener('click', () => {
