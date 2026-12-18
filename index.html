@@ -1197,7 +1197,7 @@
           <button id="btnLoadSampleOCR" type="button" class="w-full py-2 text-center text-xs font-semibold text-slate-500 underline">ลองดูตัวอย่างบิลคู่ (#1017 และ #1018)</button>
         </div>
 
-        <form id="ocrForm" class="depth-card space-y-4 rounded-2xl p-4 lg:col-span-7">
+        <form id="ocrForm" novalidate class="depth-card space-y-4 rounded-2xl p-4 lg:col-span-7">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2"><span class="step-dot">2</span><h3 class="text-base font-extrabold text-emerald-950">ตรวจสอบและบันทึก</h3></div>
             <span id="weightCheckBadge" class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600"><i data-lucide="info" class="h-3.5 w-3.5"></i>รอตรวจสอบน้ำหนัก</span>
@@ -1231,8 +1231,8 @@
             </div>
             <div><label class="block text-sm font-semibold text-emerald-950/85 mb-1">ชื่อแปลง</label><input id="f_plotName" list="plotSuggestions" placeholder="เช่น แปลง A (ใกล้ลาน)" class="w-full rounded-xl border border-emerald-950/15 bg-white px-3.5 py-3 text-base text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 border-amber-300 font-semibold" /><datalist id="plotSuggestions"></datalist></div>
             <div class="grid grid-cols-2 gap-3">
-              <div><label class="block text-sm font-semibold text-emerald-950/85 mb-1">ระยะทาง (กม.)</label><input id="f_distanceKm" type="number" inputmode="decimal" min="0" step="0.5" placeholder="5" class="w-full rounded-xl border border-emerald-950/15 bg-white px-3.5 py-3 text-base text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 border-amber-300 tabular-nums" /></div>
-              <div><label class="block text-sm font-semibold text-emerald-950/85 mb-1">ค่าตัด (บาท/ตัน)</label><input id="f_cutFeePerTon" type="number" inputmode="numeric" min="0" step="10" placeholder="350" class="w-full rounded-xl border border-emerald-950/15 bg-white px-3.5 py-3 text-base text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 border-amber-400 font-extrabold text-amber-800 tabular-nums" /></div>
+              <div><label class="block text-sm font-semibold text-emerald-950/85 mb-1">ระยะทาง (กม.)</label><input id="f_distanceKm" type="number" inputmode="decimal" min="0" step="any" placeholder="5" class="w-full rounded-xl border border-emerald-950/15 bg-white px-3.5 py-3 text-base text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 border-amber-300 tabular-nums" /></div>
+              <div><label class="block text-sm font-semibold text-emerald-950/85 mb-1">ค่าตัด (บาท/ตัน)</label><input id="f_cutFeePerTon" type="number" inputmode="numeric" min="0" step="any" placeholder="350" class="w-full rounded-xl border border-emerald-950/15 bg-white px-3.5 py-3 text-base text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 border-amber-400 font-extrabold text-amber-800 tabular-nums" /></div>
             </div>
             <input id="f_haulFeePerTon" type="hidden" value="0" />
             <div class="flex flex-wrap gap-2">
@@ -3475,10 +3475,17 @@
       if (!state.gasUrl) { showToast('กรุณาใส่ GAS Web App URL ก่อน'); return; }
       updateCloudBadge('กำลังดึงข้อมูลจาก Google Sheets...', 'syncing');
       try {
+        const pullT0 = Date.now();
         const res = await fetch(state.gasUrl);
         const data = await res.json();
         if (!data || !data.ok) throw new Error(data?.error || 'อ่านข้อมูลไม่สำเร็จ');
-        if (Array.isArray(data.bills) && data.bills.length > 0) state.bills = data.bills;
+        if (Array.isArray(data.bills) && data.bills.length > 0) {
+          const remote = data.bills.map(b => ({ ...b, synced: true }));
+          const remoteIds = new Set(remote.map(b => String(b.id)));
+          // เก็บบิลในเครื่องที่ยังไม่ขึ้น Sheet (หรือเพิ่งบันทึกระหว่างรอดึง) ไว้ ไม่ให้ถูกทับ
+          const keep = state.bills.filter(b => !remoteIds.has(String(b.id)) && (b.synced === false || (b.savedAt || 0) >= pullT0));
+          state.bills = [...keep, ...remote];
+        }
         if (Array.isArray(data.rates) && data.rates.length > 0) state.rates = data.rates;
         if (data.settings) {
           state.settings = { ...state.settings, ...data.settings };
@@ -3490,10 +3497,66 @@
         renderFleet();
         updateCloudBadge(`ดึงข้อมูลสำเร็จ: ${state.bills.length} บิล • ${state.rates.length} เรทแปลง`, 'connected');
         showToast('ดึงข้อมูลจาก Google Sheets เรียบร้อย');
+        flushPendingBills();
       } catch (err) {
         updateCloudBadge('ดึงข้อมูลไม่สำเร็จ กรุณาตรวจสอบ URL และสิทธิ์ Deploy: Anyone', 'error');
         showToast('ดึงข้อมูลจาก Google Sheets ไม่สำเร็จ');
       }
+    }
+
+    // ==================== CLOUD SAVE QUEUE (ส่งทีละบิล + ส่งซ้ำอัตโนมัติ) ====================
+    state.saving = false;
+    state.imageGroup = null;
+    state.syncChain = Promise.resolve();
+    state.inflight = new Set();
+
+    async function compressedBillImage() {
+      if (!state.uploadedImageSrc) return '';
+      try { return await imageRegionJpegB64(state.uploadedImageSrc, state.rotation, 0, 1, 1400); }
+      catch (e) { return ''; }
+    }
+
+    async function syncBillToCloud(rec, imageBase64) {
+      if (!state.gasUrl) return null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const res = await gasPost({ action: 'saveBill', bill: rec, imageBase64: imageBase64 || '' });
+        if (res && res.ok) {
+          rec.synced = true;
+          if (res.imageUrl) rec.imageUrl = res.imageUrl;
+          saveState();
+          return res;
+        }
+        await new Promise(r => setTimeout(r, 1500));
+      }
+      showToast('ส่งขึ้น Sheet ไม่สำเร็จ บิลเก็บในเครื่องแล้ว ระบบจะส่งซ้ำให้เอง');
+      return null;
+    }
+
+    // ต่อคิวส่งทีละบิล (ไม่ยิงขนาน) บิลแรกของรูปนั้นแนบรูป บิลถัดไปใช้ลิงก์เดียวกัน
+    function queueCloudSave(rec, group) {
+      if (!state.gasUrl) return;
+      state.inflight.add(rec.id);
+      state.syncChain = state.syncChain.then(async () => {
+        let img = '';
+        if (group) {
+          if (group.url) rec.imageUrl = group.url;
+          else img = group.b64;
+        }
+        const res = await syncBillToCloud(rec, img);
+        if (res && group && res.imageUrl && !group.url) group.url = res.imageUrl;
+      }).catch(() => {}).then(() => { state.inflight.delete(rec.id); });
+    }
+
+    function flushPendingBills() {
+      if (!state.gasUrl) return;
+      state.bills
+        .filter(b => b.synced === false && !state.inflight.has(b.id))
+        .forEach(b => queueCloudSave(b, null));
+    }
+    window.addEventListener('online', flushPendingBills);
+
+    function clearBillImage() {
+      if (state.uploadedImageSrc) document.getElementById('btnClearImg').click();
     }
 
     // ==================== EVENT WIRING ====================
@@ -3592,80 +3655,135 @@
         showToast('จำลองผลสแกนบิลคู่ #1017 และ #1018 เรียบร้อยแล้ว');
       });
 
-      document.getElementById('btnSaveAllQueue').addEventListener('click', () => {
-        saveActiveFormIntoQueue();
-        let added = 0;
-        const addedRecords = [];
-        state.parsedQueue.forEach(item => {
-          const billNo = String(item.billNo || '').trim();
-          const exists = billNo && state.bills.some(b => String(b.billNo) === billNo && b.date === item.date);
-          if (!exists) {
-            const rec = { ...item, id: 'bill-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6) };
+      document.getElementById('btnSaveAllQueue').addEventListener('click', async () => {
+        if (state.saving) return;
+        state.saving = true;
+        try {
+          saveActiveFormIntoQueue();
+          const added = [], skipped = [], remaining = [];
+          state.parsedQueue.forEach((item, i) => {
+            const billNo = String(item.billNo || '').trim();
+            if (!billNo || !item.plate || !item.netWeight) {
+              skipped.push(`ใบที่ ${i + 1} (ข้อมูลไม่ครบ)`);
+              remaining.push(item);           // เก็บไว้ให้แก้ต่อ
+              return;
+            }
+            if (state.bills.some(b => String(b.billNo) === billNo && b.date === item.date)) {
+              skipped.push(`#${billNo} (มีบิลนี้ในวันเดียวกันอยู่แล้ว)`);
+              return;
+            }
+            const rec = {
+              ...item,
+              id: 'bill-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              synced: false,
+              savedAt: Date.now()
+            };
             state.bills.unshift(rec);
-            addedRecords.push(rec);
-            added++;
-          }
-        });
-        saveState();
-        if (state.gasUrl && addedRecords.length) {
-          addedRecords.forEach(rec => {
-            gasPost({ action: 'saveBill', bill: rec, imageBase64: state.uploadedImageSrc || '' });
+            added.push(rec);
           });
+          saveState();
+
+          if (added.length && state.gasUrl) {
+            let group = null;
+            if (state.uploadedImageSrc) {
+              if (!state.imageGroup || state.imageGroup.src !== state.uploadedImageSrc || state.imageGroup.rot !== state.rotation) {
+                state.imageGroup = { src: state.uploadedImageSrc, rot: state.rotation, b64: await compressedBillImage(), url: '' };
+              }
+              group = state.imageGroup;
+            }
+            added.forEach(rec => queueCloudSave(rec, group));   // ส่งทีละใบ ตามลำดับ
+          }
+
+          state.parsedQueue = remaining;
+          state.activeQueueIdx = remaining.length ? 0 : -1;
+          renderQueueButtons();
+          const msg = `บันทึก ${added.length} บิล` + (skipped.length ? ` • ข้าม: ${skipped.join(', ')}` : '');
+          if (remaining.length) {
+            fillForm(remaining[0]);
+            showToast(msg + ' — แก้ใบที่เหลือแล้วบันทึกอีกครั้ง');
+          } else {
+            clearBillImage();
+            showToast(msg);
+            switchTab('ledger');
+          }
+        } finally {
+          state.saving = false;
         }
-        state.parsedQueue = [];
-        state.activeQueueIdx = -1;
-        renderQueueButtons();
-        showToast(added > 0 ? `บันทึกเพิ่ม ${added} บิลเข้าบัญชีแล้ว` : 'บิลในคิวนี้มีอยู่ในระบบแล้ว');
-        switchTab('ledger');
       });
 
       document.getElementById('btnResetForm').addEventListener('click', resetForm);
 
-      document.getElementById('ocrForm').addEventListener('submit', e => {
+      document.getElementById('ocrForm').addEventListener('submit', async e => {
         e.preventDefault();
+        if (state.saving) return;
         const record = {
-          id: state.editingId || ('bill-' + Date.now()),
-          billNo: document.getElementById('f_billNo').value.trim(),
-          date: document.getElementById('f_date').value,
-          sampleNo: document.getElementById('f_sampleNo').value.trim(),
-          factory: document.getElementById('f_factory').value.trim(),
-          owner: document.getElementById('f_owner').value.trim(),
-          farmerId: document.getElementById('f_farmerId').value.trim(),
-          weighInNo: document.getElementById('f_weighInNo').value.trim(),
-          plate: document.getElementById('f_plate').value.trim(),
-          timeIn: document.getElementById('f_timeIn').value.trim(),
-          timeOut: document.getElementById('f_timeOut').value.trim(),
-          caneType: document.getElementById('f_caneType').value,
-          caneCode: document.getElementById('f_caneCode').value.trim(),
-          grossWeight: parseFloat(document.getElementById('f_gross').value) || 0,
-          tareWeight: parseFloat(document.getElementById('f_tare').value) || 0,
-          netWeight: parseFloat(document.getElementById('f_net').value) || 0,
-          plotName: document.getElementById('f_plotName').value.trim(),
-          distanceKm: document.getElementById('f_distanceKm').value !== '' ? parseFloat(document.getElementById('f_distanceKm').value) : null,
-          cutFeePerTon: document.getElementById('f_cutFeePerTon').value !== '' ? parseFloat(document.getElementById('f_cutFeePerTon').value) : state.settings.cutFee,
-          haulFeePerTon: document.getElementById('f_haulFeePerTon').value !== '' ? parseFloat(document.getElementById('f_haulFeePerTon').value) : state.settings.haulFee,
-          qrCode: document.getElementById('f_qrCode').value.trim()
+          id: state.editingId || ('bill-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+          ...readCurrentFormObject()
         };
+        record.haulFeePerTon = document.getElementById('f_haulFeePerTon').value !== '' ? parseFloat(document.getElementById('f_haulFeePerTon').value) : state.settings.haulFee;
 
-        if (state.editingId) {
-          const idx = state.bills.findIndex(b => b.id === state.editingId);
-          if (idx >= 0) state.bills[idx] = record;
-          showToast(`อัปเดตบิล #${record.billNo} สำเร็จ`);
-        } else {
-          state.bills.unshift(record);
-          showToast(`บันทึกบิล #${record.billNo} เข้าบัญชีเรียบร้อย`);
+        const miss = [];
+        if (!record.billNo) miss.push('เลขที่บิล');
+        if (!record.date) miss.push('วันที่');
+        if (!record.plate) miss.push('ทะเบียนรถ');
+        if (!record.grossWeight || !record.tareWeight || !record.netWeight) miss.push('น้ำหนักรวม/รถ/สุทธิ');
+        if (miss.length) { showToast('กรอกให้ครบ: ' + miss.join(', ')); return; }
+
+        const wasEditing = !!state.editingId;
+        if (!wasEditing && state.bills.some(b => String(b.billNo) === String(record.billNo) && b.date === record.date)) {
+          showToast(`มีบิลเลขที่ ${record.billNo} วันที่นี้อยู่ในระบบแล้ว (ตรวจเลขบิล หรือลบบิลตัวอย่างออกก่อน)`);
+          return;
         }
-        saveState();
-        if (state.gasUrl) {
-          gasPost({ action: 'saveBill', bill: record, imageBase64: state.uploadedImageSrc || '' }).then(res => {
-            if (res && res.imageUrl) {
-              record.imageUrl = res.imageUrl;
-              saveState();
+        const inQueue = !wasEditing && state.activeQueueIdx >= 0 && state.activeQueueIdx < state.parsedQueue.length;
+
+        state.saving = true;
+        try {
+          let group = null;
+          if (state.gasUrl && state.uploadedImageSrc) {
+            if (!state.imageGroup || state.imageGroup.src !== state.uploadedImageSrc || state.imageGroup.rot !== state.rotation) {
+              state.imageGroup = { src: state.uploadedImageSrc, rot: state.rotation, b64: await compressedBillImage(), url: '' };
             }
-          });
+            group = state.imageGroup;
+          }
+          record.synced = false;
+          record.savedAt = Date.now();
+
+          let msg;
+          if (wasEditing) {
+            const idx = state.bills.findIndex(b => b.id === state.editingId);
+            if (idx >= 0) {
+              if (state.bills[idx].imageUrl) record.imageUrl = state.bills[idx].imageUrl;   // ไม่ให้ลิงก์รูปหายตอนแก้ไข
+              state.bills[idx] = record;
+            } else {
+              state.bills.unshift(record);
+            }
+            msg = `อัปเดตบิล #${record.billNo} สำเร็จ`;
+          } else {
+            state.bills.unshift(record);
+            msg = `บันทึกบิล #${record.billNo} เข้าบัญชีเรียบร้อย`;
+          }
+          saveState();
+          queueCloudSave(record, group);
+          resetForm();
+
+          if (inQueue) {
+            state.parsedQueue.splice(state.activeQueueIdx, 1);   // เอาใบที่บันทึกแล้วออกจากคิว
+            if (state.parsedQueue.length) {
+              state.activeQueueIdx = 0;
+              renderQueueButtons();
+              fillForm(state.parsedQueue[0]);
+              showToast(`${msg} • เหลืออีก ${state.parsedQueue.length} ใบในคิว`);
+              return;
+            }
+            state.activeQueueIdx = -1;
+            renderQueueButtons();
+          }
+          clearBillImage();
+          showToast(msg);
+          switchTab('ledger');
+        } finally {
+          state.saving = false;
         }
-        resetForm();
-        switchTab('ledger');
       });
 
       // Dashboard filters
@@ -3752,7 +3870,7 @@
         if (!state.gasUrl) { showToast('กรุณาบันทึก GAS Web App URL ก่อน'); return; }
         if (!confirm('ข้อมูลใน Google Sheet จะถูกแทนที่ด้วยข้อมูลบนเครื่องนี้ ต้องการทำต่อไหม?')) return;
         const res = await gasPost({ action: 'syncAll', bills: state.bills, rates: state.rates, settings: state.settings });
-        if (res && res.ok) showToast('ส่งข้อมูลทั้งหมดขึ้น Google Sheets เรียบร้อย');
+        if (res && res.ok) { state.bills.forEach(b => { b.synced = true; }); saveState(); showToast('ส่งข้อมูลทั้งหมดขึ้น Google Sheets เรียบร้อย'); }
       });
 
       document.querySelectorAll('[data-newbill]').forEach(b => b.addEventListener('click', () => { resetForm(); switchTab('scan'); }));
