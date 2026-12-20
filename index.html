@@ -550,18 +550,32 @@
       background-position: center;
     }
 
-    /* Action bar sticky frosted */
-    .action-bar {
-      position: sticky;
-      bottom: 0;
-      margin: 0 -1rem -1rem;
-      padding: .75rem 1rem;
-      background: rgba(16, 22, 18, 0.82);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 0 0 1rem 1rem;
-      z-index: 20;
+    /* Bill controls remain in the normal document flow. */
+    #ocrForm .bill-actions {
+      position: static;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 10px;
+      border-top: 1px solid #dce8e2;
+      padding-top: 16px;
+      margin-top: 18px;
+    }
+    #ocrForm .bill-actions button {
+      min-width: 0;
+      min-height: 48px;
+      padding: 10px 16px;
+      white-space: normal;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    #ocrForm #btnSaveAllQueue { grid-column: 1 / -1; }
+    #ocrForm #btnSaveAllQueue.hidden { display: none; }
+    @media (max-width: 767px) {
+      #ocrForm .bill-actions { gap: 8px; scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+      #ocrForm .bill-actions button { padding-inline: 12px; }
+    }
+    @media (max-width: 359px) {
+      #ocrForm .bill-actions button[type="submit"] { font-size: 14px; gap: 5px; }
     }
 
     /* Scrollbar */
@@ -630,7 +644,6 @@
       .text-\[10px\], .text-\[11px\] { font-size: 12px !important; }
       .text-xs { font-size: 13px !important; }
       body { padding-bottom: max(calc(env(safe-area-inset-bottom) + 34px), 52px) !important; }
-      .action-bar { bottom: calc(env(safe-area-inset-bottom) + 78px); }
       input, select { min-height: 48px; }
       .grid > *, .flex > * { min-width: 0; }
     }
@@ -888,20 +901,6 @@
     }
     button svg, button i[data-lucide] { flex-shrink: 0; }
     @media (max-width: 767px) {
-      /* ยกแถบขึ้นพ้นปุ่ม + ของแถบเมนูล่าง และทึบแสงไม่ให้เห็นช่องกรอกลอดผ่าน */
-      .action-bar,
-      body.clean-light .action-bar {
-        bottom: calc(env(safe-area-inset-bottom) + 112px) !important;
-        margin: 0 !important;
-        background: #14201a !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-        border-radius: 1rem !important;
-        box-shadow: 0 10px 28px -8px rgba(11, 36, 22, 0.45);
-        z-index: 30;
-      }
-      /* เผื่อพื้นที่ท้ายฟอร์ม ช่องสุดท้ายจะไม่ถูกแถบบัง */
-      #ocrForm { padding-bottom: 1rem; }
       body { padding-bottom: max(calc(env(safe-area-inset-bottom) + 120px), 150px) !important; }
     }
     /* Each mobile chart label occupies its own space above the bar. */
@@ -1303,10 +1302,10 @@
             </div>
           </details>
 
-          <div class="action-bar flex items-center gap-2">
+          <div class="bill-actions">
             <button type="button" id="btnResetForm" class="min-h-[48px] rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700">ล้าง</button>
-            <button type="button" id="btnSaveAllQueue" class="hidden min-h-[48px] rounded-xl bg-amber-500 px-4 text-sm font-bold text-white shadow-md active:scale-95">บันทึกทั้งหมดในคิว</button>
-            <button type="submit" class="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 px-5 text-base font-extrabold text-white shadow-lg active:scale-[0.98]"><i data-lucide="save" class="h-5 w-5"></i><span id="submitBtnLabel">บันทึกบิล</span></button>
+            <button type="submit" class="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 px-5 text-base font-extrabold text-white shadow-sm active:scale-[0.98]"><i data-lucide="save" class="h-5 w-5"></i><span id="submitBtnLabel">บันทึกบิล</span></button>
+            <button type="button" id="btnSaveAllQueue" class="hidden min-h-[48px] rounded-xl bg-amber-100 border border-amber-300 px-4 text-sm font-bold text-amber-950 active:scale-95">บันทึกทั้งหมดในคิว</button>
           </div>
         </form>
       </div>
