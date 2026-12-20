@@ -904,6 +904,49 @@
       #ocrForm { padding-bottom: 1rem; }
       body { padding-bottom: max(calc(env(safe-area-inset-bottom) + 120px), 150px) !important; }
     }
+    /* Each mobile chart label occupies its own space above the bar. */
+    #mobileTruckChart { display:none }
+    #goalChart { aspect-ratio:1; min-width:0; align-self:center }
+    #goalChart svg { width:100%; height:auto; display:block; -webkit-text-size-adjust:100%; text-size-adjust:100% }
+    #goalMetrics dd { min-width:0; max-width:100%; overflow-wrap:anywhere; margin-left:auto; text-align:right }
+    @media (max-width:767px) {
+      #annualGoalCard, #truckCard, #groupCard { min-width:0; padding:clamp(12px,3.8vw,18px) }
+      #annualGoalCard #goalCardTitle { white-space:normal; line-height:1.45; overflow:visible; font-size:15px }
+      #annualGoalCard #goalCardSub { line-height:1.55; margin-top:2px }
+      #annualGoalCard #goalPanel {
+        display:grid; grid-template-columns:minmax(0,1fr); justify-items:center;
+        row-gap:14px; padding:14px clamp(10px,3.5vw,18px);
+      }
+      #goalPanel #goalChart { width:clamp(146px,45vw,182px); max-width:100%; margin:auto }
+      #goalPanel #goalMetrics { width:100%; max-width:360px; font-size:14px; line-height:1.55 }
+      #goalMetrics > div { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 10px }
+      #goalMetrics dt { flex:none }
+      #goalMetrics > div + div { margin-top:9px }
+      #goalTripsEst, #truckWeightTotalBadge { max-width:100%; overflow-wrap:anywhere; white-space:normal; line-height:1.6 }
+      #groupCard > div:first-child, #groupSummary [data-gkey] > div:first-child { flex-wrap:wrap; gap:8px }
+      #groupCard [data-group] { padding-inline:12px }
+      #groupSummary [data-gkey] .text-right { margin-left:auto; max-width:100%; overflow-wrap:anywhere }
+      #truckCanvasWrap { display:none }
+      #truckCard h3 { font-size:15px; line-height:1.5 }
+      #truckCard p { line-height:1.55 }
+      #mobileTruckChart { display:grid; grid-template-columns:minmax(0,1fr); gap:17px; margin-top:18px }
+      .truck-row { min-width:0; font-size:14px; line-height:1.55; font-variant-numeric:tabular-nums }
+      .truck-caption { display:flex; flex-wrap:wrap; gap:2px 12px; align-items:baseline; justify-content:space-between }
+      .truck-caption strong, .truck-caption span { max-width:100%; overflow-wrap:anywhere }
+      .truck-caption strong { color:#17372e }
+      .truck-caption span { margin-left:auto; text-align:right; font-weight:700; color:#047857 }
+      .truck-caption small { font-size:12px; color:#526b62; font-weight:500 }
+      .truck-track { height:11px; margin-top:6px; border-radius:14px; background:#e7f1ed; overflow:hidden }
+      .truck-track i { display:block; height:100%; background:linear-gradient(90deg,#047857,#34d399); border-radius:inherit }
+    }
+    @media (max-width:370px) {
+      #annualGoalCard .icon-3d-wrap, #truckCard .icon-3d-wrap { display:none }
+      #goalPanel #goalMetrics, .truck-row { font-size:13px }
+      #annualGoalCard #goalCardTitle { font-size:14px }
+    }
+    @media (min-width:540px) and (max-width:767px) {
+      #annualGoalCard #goalPanel { grid-template-columns: 160px minmax(0,1fr); column-gap:22px }
+    }
 </style>
   <script src="./assets/assets-config.js"></script>
 </head>
@@ -1054,9 +1097,9 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 rounded-2xl border border-emerald-100 bg-emerald-50/40 p-4">
+        <div id="goalPanel" class="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 rounded-2xl border border-emerald-100 bg-emerald-50/40 p-4">
           <div id="goalChart" class="w-full max-w-[200px]"></div>
-          <dl class="w-full max-w-xs space-y-3 text-sm tabular-nums" style="flex:1 1 210px">
+          <dl id="goalMetrics" class="w-full max-w-xs space-y-3 text-sm tabular-nums" style="flex:1 1 210px">
             <div class="flex flex-wrap items-center justify-between gap-1">
               <dt class="flex items-center gap-2 text-slate-600"><span class="h-3 w-3 rounded-full bg-emerald-600"></span>ตัดได้แล้ว</dt>
               <dd id="goalCurrentTons" class="font-extrabold text-emerald-700"></dd>
@@ -1078,7 +1121,7 @@
         </div>
       </div>
 
-      <div class="depth-card rounded-3xl p-4 sm:p-6">
+      <div id="groupCard" class="depth-card rounded-3xl p-4 sm:p-6">
         <div class="mb-3 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
             <div class="icon-3d-wrap h-10 w-10 p-1"><img src="./assets/images/icon-3d-bill.webp" data-asset="iconBill" alt="" class="icon-3d-img h-8 w-8" /></div>
@@ -1093,7 +1136,7 @@
         <p class="mt-3 text-xs text-slate-500">แตะรายการเพื่อดูบิลทั้งหมดของแปลง/รถคันนั้น</p>
       </div>
 
-      <div class="glass-card-warm rounded-3xl p-4 sm:p-6">
+      <div id="truckCard" class="glass-card-warm rounded-3xl p-4 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-3">
             <div class="icon-3d-wrap h-12 w-12 shrink-0 p-1">
@@ -1101,12 +1144,13 @@
             </div>
             <div>
               <h3 class="text-base font-bold text-white">น้ำหนักอ้อยสุทธิแยกตามรถ (ตัน)</h3>
-              <p class="mt-0.5 text-xs text-white/60">เรียงจากมากไปน้อย · โทนสีเดียวตามลำดับน้ำหนัก</p>
+              <p class="mt-0.5 text-xs text-white/60">เรียงตามน้ำหนักจากมากไปน้อย</p>
             </div>
           </div>
           <span id="truckWeightTotalBadge" class="inline-flex items-center rounded-full bg-emerald-500/20 px-3.5 py-1.5 text-xs font-bold text-emerald-200 border border-emerald-300/30 tabular-nums">รวม 0.0 ตัน</span>
         </div>
-        <div class="relative mt-5"><canvas id="truckWeightChart"></canvas></div>
+        <div id="mobileTruckChart" role="list" aria-label="น้ำหนักสุทธิและสัดส่วนแยกตามรถ"></div>
+        <div id="truckCanvasWrap" class="relative mt-5"><canvas id="truckWeightChart"></canvas></div>
       </div>
 
       <div class="depth-card rounded-3xl p-4 sm:p-6">
@@ -1291,6 +1335,7 @@
           <div><div class="text-xs text-amber-200/90">ค่าตัดรวม</div><div class="text-lg font-extrabold text-amber-300 tabular-nums" id="sumProfit">฿0</div></div>
         </div>
 
+        <div id="duplicateNotice" role="status" class="text-sm font-semibold text-rose-700 empty:hidden"></div>
         <div id="ledgerFuel"></div>
         <!-- Desktop Table -->
         <div class="hidden overflow-x-auto rounded-2xl border border-emerald-950/10 md:block">
@@ -1431,7 +1476,7 @@
         </button>
         <button id="btnGasPush" type="button" class="flex items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-900 hover:bg-amber-100">
           <i data-lucide="cloud-upload" class="h-4 w-4"></i>
-          <span>ส่งข้อมูลในเครื่องขึ้น Sheet</span>
+          <span>ส่งบิลค้างซิงก์ เรท และตั้งค่าขึ้น Sheet</span>
         </button>
       </div>
       <details class="rounded-xl border border-slate-200">
@@ -1547,18 +1592,16 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        state.bills = raw ? JSON.parse(raw) : structuredClone(INITIAL_BILLS);
-        if (!Array.isArray(state.bills)) {
-          state.bills = structuredClone(INITIAL_BILLS);
-        }
+        const loaded = raw ? JSON.parse(raw) : [];
+        state.bills = Array.isArray(loaded) ? loaded.filter(b => b && !(b.synced === undefined && !b.savedAt && INITIAL_BILLS.some(d => d.id === b.id))) : [];
         const rRaw = localStorage.getItem(RATES_KEY);
         state.rates = rRaw ? JSON.parse(rRaw) : structuredClone(INITIAL_RATES);
         if (!Array.isArray(state.rates)) state.rates = structuredClone(INITIAL_RATES);
         const sRaw = localStorage.getItem(SETTINGS_KEY);
         if (sRaw) state.settings = { ...state.settings, ...JSON.parse(sRaw) };
-        state.gasUrl = localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL || '';
+        state.gasUrl = localStorage.getItem(GAS_URL_KEY) ?? (DEFAULT_GAS_URL || '');
       } catch (e) {
-        state.bills = structuredClone(INITIAL_BILLS);
+        state.bills = state.bills || [];
         state.rates = structuredClone(INITIAL_RATES);
         state.gasUrl = DEFAULT_GAS_URL || '';
       }
@@ -1770,7 +1813,7 @@
       const f = document.getElementById('dashFilterFrom').value, t = document.getElementById('dashFilterTo').value;
       let hit = '';
       for (const k in PERIODS) { const [a, b] = PERIODS[k](); if (a === f && b === t) { hit = k; break; } }
-      document.querySelectorAll('[data-group]').forEach(btn => btn.addEventListener('click', () => { state.groupBy = btn.dataset.group; renderDashboard(); }));
+
       document.querySelectorAll('[data-period]').forEach(c => {
         const on = c.dataset.period === hit;
         c.className = 'shrink-0 rounded-full border px-4 py-2.5 text-sm font-bold ' + (on ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-emerald-950/15 bg-white text-emerald-900');
@@ -1854,8 +1897,8 @@
           <circle cx="100" cy="100" r="87" fill="none" stroke="url(#harvestGreen)" stroke-width="20"
             transform="rotate(-90 100 100)" pathLength="100" stroke-dasharray="${arc} 100"/>
           <g text-anchor="middle">
-            <text x="100" y="101" fill="#064e3b" font-size="${Math.min(32, 207 / label.length)}" font-weight="800">${label}</text>
-            <text x="100" y="126" fill="#475569" font-size="13">${status}</text>
+            <text x="100" y="99" fill="#064e3b" font-size="${Math.min(34, 192 / label.length)}" font-weight="800">${label}</text>
+            <text x="100" y="130" fill="#475569" font-size="14">${status}</text>
           </g>
         </svg>`;
     }
@@ -2035,7 +2078,7 @@
       const ctx = document.getElementById('truckWeightChart');
       if (!ctx) return;
 
-      const byPlate = {};
+      const byPlate = Object.create(null);
       (Array.isArray(sourceBills) ? sourceBills : state.bills).forEach(b => {
         byPlate[b.plate] = (byPlate[b.plate] || 0) + (Number(b.netWeight) || 0);
       });
@@ -2055,11 +2098,26 @@
         totalBadge.textContent = `รวม ${totalWeight.toFixed(1)} ตัน`;
       }
 
-      ctx.parentElement.style.height = Math.max(128, plates.length * 46 + 38) + 'px';
-
+      const mobile = document.getElementById('mobileTruckChart');
+      mobile.innerHTML = hasData ? entries.map(({plate, weight}) => {
+        const relative = totalWeight > 0 ? Math.min(100, Math.max(0, weight / totalWeight * 100)) : 0;
+        const share = relative.toFixed(1);
+        const name = plateName(plate);
+        const title = (name ? name + ' · ' : '') + (plate || 'ไม่ระบุทะเบียน');
+        return `<div class="truck-row" role="listitem">
+          <div class="truck-caption"><strong>${escapeHtml(title)}</strong>
+            <span>${weight.toLocaleString('th-TH',{maximumFractionDigits:3})} ตัน <small>(${share}%)</small></span>
+          </div>
+          <div class="truck-track" aria-hidden="true"><i style="width:${relative}%"></i></div>
+        </div>`;
+      }).join('') : '<p class="text-center text-sm">ยังไม่มีบิลในช่วงที่เลือก</p>';
       if (state.chartInstance) {
         state.chartInstance.destroy();
+        state.chartInstance = null;
       }
+      if (window.matchMedia('(max-width: 767px)').matches || typeof Chart === 'undefined') return;
+
+      ctx.parentElement.style.height = Math.max(128, plates.length * 46 + 38) + 'px';
 
       // Luminous emerald-to-mint monochrome scale on dark frosted glass
       const paletteStops = [
@@ -2237,7 +2295,27 @@
       return list;
     }
 
+function billKey(b) {
+  const no = String(b.billNo ?? '').trim().replace(/[๐-๙]/g, c => String(c.charCodeAt(0)-3664)).replace(/^0+(?=\d+$)/,'');
+  return JSON.stringify([String(b.date || '').trim(), no]);
+}
+
+    function duplicateKeys() {
+      const seen = new Set(), duplicates = new Set();
+      for (const b of state.bills) {
+        const k = billKey(b);
+        if (seen.has(k)) duplicates.add(k);
+        seen.add(k);
+      }
+      return duplicates;
+    }
     function renderLedger() {
+      const duplicates = duplicateKeys();
+      const flag = b => duplicates.has(billKey(b)) || b.conflict
+        ? '<span class="block text-xs font-bold text-rose-700">' + (duplicates.has(billKey(b)) || b.conflict === 'DUPLICATE' ? 'ตรวจบิลซ้ำ' : 'ตรวจการซิงก์') + (b.synced === false ? ' • ในเครื่อง' : ' • ในชีต') + '</span>' : '';
+      const count = duplicates.size;
+      setText('duplicateNotice',count ? 'พบเลขบิลและวันที่ซ้ำกัน ' + count + ' กลุ่ม ยอดรวมยังนับทุกใบ กรุณาเทียบทะเบียน น้ำหนัก น้ำมัน และรูปก่อนลบ' : '');
+
       const list = getFilteredBills();
       const sumG = list.reduce((s, b) => s + (Number(b.grossWeight) || 0), 0);
       const sumT = list.reduce((s, b) => s + (Number(b.tareWeight) || 0), 0);
@@ -2262,7 +2340,7 @@
 
       tbody.innerHTML = list.map(b => `
         <tr class="transition hover:bg-emerald-50/50">
-          <td class="px-4 py-3 font-extrabold text-emerald-950 tabular-nums">#${escapeHtml(b.billNo)}</td>
+          <td class="px-4 py-3 font-extrabold text-emerald-950 tabular-nums">#${escapeHtml(b.billNo)}${flag(b)}</td>
           <td class="px-4 py-3 text-xs text-slate-700 whitespace-nowrap">${formatThaiDate(b.date)}</td>
           <td class="px-4 py-3 whitespace-nowrap"><div class="font-bold text-slate-900">${escapeHtml(plateLabel(b.plate))}${plateName(b.plate) ? ' <span class="text-[11px] font-normal text-slate-500">' + escapeHtml(b.plate) + '</span>' : ''}</div><div class="text-[11px] text-slate-500">${escapeHtml(b.owner)} • <span class="text-amber-700 font-semibold">${escapeHtml(b.plotName || '-')} (${getBillCutRate(b)} บ./ต.)</span></div></td>
           <td class="px-4 py-3 text-xs text-slate-600 tabular-nums whitespace-nowrap">${escapeHtml(b.timeIn || '-')} – ${escapeHtml(b.timeOut || '-')}</td>
@@ -2293,7 +2371,7 @@
                 <span class="rounded-full px-2 py-0.5 text-[11px] font-bold ${b.caneType === 'อ้อยสด' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(b.caneType)}</span>
               </div>
               <div class="mt-1 text-sm text-slate-500">${formatThaiDate(b.date)}${b.plotName ? ' • ' + escapeHtml(b.plotName) : ''}</div>
-              <div class="text-xs text-slate-400 tabular-nums">รวม ${fmtTon(b.grossWeight)} − รถ ${fmtTon(b.tareWeight)} • บิล ${escapeHtml(b.billNo)}</div>
+              <div class="text-xs text-slate-400 tabular-nums">รวม ${fmtTon(b.grossWeight)} − รถ ${fmtTon(b.tareWeight)} • บิล ${escapeHtml(b.billNo)}${flag(b)}</div>
             </div>
             <div class="shrink-0 text-right">
               <div class="text-xl font-extrabold text-emerald-700 tabular-nums">${fmtTon(b.netWeight)}</div>
@@ -2558,8 +2636,12 @@
     function openDeleteModal(id) {
       const b = state.bills.find(x => x.id === id);
       if (!b) return;
+      if (!id || state.bills.filter(x=>String(x.id)===String(id)).length !== 1) {
+        showToast('รหัสภายในซ้ำหรือว่าง กรุณาตรวจคอลัมน์ A ใน Bills'); return;
+      }
       state.deletingId = id;
-      document.getElementById('deleteModalText').textContent = `ต้องการลบบิล #${b.billNo} (${b.plate} • ${fmtTon(b.netWeight)} ตัน) ใช่หรือไม่?`;
+      state.deleteKey = billKey(b);
+      document.getElementById('deleteModalText').textContent = `ต้องการลบบิล #${b.billNo} วันที่ ${b.date} • ${b.plate} • ${fmtTon(b.netWeight)} ตัน • น้ำมัน ${fmtFuel(liters(b))} ลิตร • ID ${b.id} ใช่หรือไม่?`;
       const m = document.getElementById('deleteModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -3459,6 +3541,10 @@
           updateCloudBadge('ซิงก์กับ Google Sheets ล่าสุดเรียบร้อย', 'connected');
           return data;
         }
+        if (data?.code) {
+          updateCloudBadge('รายการขัดแย้ง กรุณาดึงข้อมูลและตรวจบัญชีบิล','error');
+          return data;
+        }
         throw new Error(data?.error || 'GAS error');
       } catch (err) {
         updateCloudBadge('เชื่อมต่อ Google Sheets ไม่ได้ชั่วคราว (ข้อมูลยังเซฟในเครื่องแล้ว)', 'error');
@@ -3466,38 +3552,58 @@
       }
     }
 
+    let pullGeneration = 0;
+    const deleting = new Set();
     async function gasPull() {
       if (!state.gasUrl) { showToast('กรุณาใส่ GAS Web App URL ก่อน'); return; }
       updateCloudBadge('กำลังดึงข้อมูลจาก Google Sheets...', 'syncing');
       try {
+        const generation = ++pullGeneration;
+        const endpoint = state.gasUrl;
         const pendingAtStart = new Set(state.bills.filter(b => b.synced === false).map(b => String(b.id)));
         const pullT0 = Date.now();
-        const res = await fetch(state.gasUrl);
+        const res = await fetch(endpoint,{cache:"no-store"});
         const data = await res.json();
         if (!data || !data.ok) throw new Error(data?.error || 'อ่านข้อมูลไม่สำเร็จ');
-        if (Array.isArray(data.bills) && data.bills.length > 0) {
-          const local = new Map(state.bills.map(b => [String(b.id), b]));
-          const remote = data.bills.map(b => {
-            const prev = local.get(String(b.id));
-            if (prev && (prev.synced === false || prev.savedAt >= pullT0 || pendingAtStart.has(String(b.id)))) return prev;
-            const result = { ...b, synced:true };
-            if (!('fuelLiters' in b) && prev && 'fuelLiters' in prev) {
-              result.fuelLiters = prev.fuelLiters;
-              result.synced = false;
-            }
-            return result;
-          });
-          const remoteIds = new Set(remote.map(b => String(b.id)));
-          // เก็บบิลในเครื่องที่ยังไม่ขึ้น Sheet (หรือเพิ่งบันทึกระหว่างรอดึง) ไว้ ไม่ให้ถูกทับ
-          const keep = state.bills.filter(b => {
-            if (remoteIds.has(String(b.id))) return false;
-            if (b.synced === false || (b.savedAt || 0) >= pullT0) return true;
-            // ระบุว่า synced แล้ว แต่ Sheet ไม่มี (เขียนไม่เข้าจริง/ถูกทับ) → ไม่ทิ้ง ตั้งให้ส่งซ้ำ
-            if (b.synced === true) { b.synced = false; return true; }
-            return false;   // บิลตัวอย่าง (ไม่มี flag synced)
-          });
-          state.bills = [...keep, ...remote];
+        if (generation !== pullGeneration || endpoint !== state.gasUrl) return;
+        if (data.syncVersion !== 2 || !Array.isArray(data.bills) || !Array.isArray(data.deletedIds)) {
+          updateCloudBadge('กรุณา Deploy Code.gs รุ่นแก้บิลซ้ำก่อนดึงข้อมูล','error');
+          showToast('ยังไม่ได้ดึงข้อมูล กรุณาอัปเดต Code.gs'); return;
         }
+        const removed = new Set(data.deletedIds.map(String));
+        const local = new Map(state.bills.map(b => [String(b.id), b]));
+        const ids = new Set(), keys = new Set();
+        const remote = [];
+        for (const b of data.bills) {
+          const id = String(b.id ?? '');
+          if (!id || ids.has(id)) {
+            showToast('พบ ID ว่างหรือซ้ำใน Bills โปรดตรวจคอลัมน์ A ก่อนซิงก์');
+            updateCloudBadge('หยุดซิงก์เพื่อป้องกันการทับข้อมูล ID ซ้ำหรือว่าง','error'); return;
+          }
+          if (removed.has(id)) continue;
+          ids.add(id); keys.add(billKey(b));
+          const prev = local.get(id);
+          const pending = prev && (prev.synced === false || prev.savedAt >= pullT0 || pendingAtStart.has(id));
+          remote.push(pending ? prev : {...b,id,synced:true});
+        }
+        const keep = [], backup = [];
+        for (const b of state.bills) {
+          const id = String(b.id);
+          if (ids.has(id)) continue;
+          if (removed.has(id) || !(b.synced === false || b.savedAt >= pullT0 || pendingAtStart.has(id))) {
+            backup.push(b); continue;
+          }
+          if (keys.has(billKey(b))) b.conflict = 'DUPLICATE';
+          else if (b.conflict === 'DUPLICATE') delete b.conflict;
+          keep.push(b);
+        }
+        if (backup.length) {
+          const key = STORAGE_KEY + '_removed_backup';
+          const archived = new Map(JSON.parse(localStorage.getItem(key) || '[]').map(b=>[b.id,b]));
+          backup.forEach(b=>archived.set(b.id,b));
+          localStorage.setItem(key, JSON.stringify([...archived.values()]));
+        }
+        state.bills = [...keep,...remote];
         if (Array.isArray(data.rates) && data.rates.length > 0) state.rates = data.rates;
         if (data.settings) {
           state.settings = { ...state.settings, ...data.settings };
@@ -3531,7 +3637,14 @@
     async function syncBillToCloud(rec, imageBase64) {
       if (!state.gasUrl) return null;
       for (let attempt = 0; attempt < 2; attempt++) {
+        if (deleting.has(rec.id) || !state.bills.includes(rec) || rec.conflict) return null;
         const res = await gasPost({ action: 'saveBill', bill: rec, imageBase64: imageBase64 || '' });
+        if (res?.code) {
+          rec.conflict = res.code;
+          saveState(); renderLedger();
+          showToast(res.code === 'DUPLICATE' ? 'เลขบิลและวันที่ซ้ำกับในชีต กรุณาดึงข้อมูลเพื่อตรวจสอบ' : 'ส่งบิลไม่ได้ กรุณาดึงข้อมูลใหม่');
+          return null;
+        }
         if (res && res.ok) {
           rec.synced = true;
           if (res.imageUrl) rec.imageUrl = res.imageUrl;
@@ -3562,7 +3675,7 @@
     function flushPendingBills() {
       if (!state.gasUrl) return;
       state.bills
-        .filter(b => b.synced === false && !state.inflight.has(b.id))
+        .filter(b => b.synced === false && !b.conflict && !deleting.has(b.id) && !state.inflight.has(b.id))
         .forEach(b => queueCloudSave(b, null));
     }
     window.addEventListener('online', flushPendingBills);
@@ -3573,6 +3686,13 @@
 
     // ==================== EVENT WIRING ====================
     function initEvents() {
+      const mobileCharts = window.matchMedia('(max-width: 767px)');
+      const refreshCharts = () => {
+        if (state.activeTab === 'dashboard') renderChart(getDashboardFilteredBills());
+      };
+      if (mobileCharts.addEventListener) mobileCharts.addEventListener('change', refreshCharts);
+      else mobileCharts.addListener(refreshCharts);
+      document.querySelectorAll('[data-group]').forEach(btn => btn.addEventListener('click', () => { state.groupBy = btn.dataset.group; renderDashboard(); }));
       document.querySelectorAll('.nav-btn, .nav-btn-m').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
@@ -3688,7 +3808,7 @@
               remaining.push(item);           // เก็บไว้ให้แก้ต่อ
               return;
             }
-            if (state.bills.some(b => String(b.billNo) === billNo && b.date === item.date)) {
+            if (state.bills.some(b => billKey(b) === billKey(item))) {
               skipped.push(`#${billNo} (เลขบิลซ้ำกับที่มีอยู่แล้ววันเดียวกัน — ตรวจเลขบิล/วันที่)`);
               remaining.push(item);           // ไม่ทิ้งใบนี้เงียบๆ เก็บไว้ในคิวให้แก้ต่อ
               return;
@@ -3753,7 +3873,8 @@
         if (miss.length) { showToast('กรอกให้ครบ: ' + miss.join(', ')); return; }
 
         const wasEditing = !!state.editingId;
-        if (state.bills.some(b => b.id !== state.editingId && String(b.billNo) === String(record.billNo) && b.date === record.date)) {
+        if (wasEditing && !state.bills.some(b => b.id === state.editingId)) { showToast('บิลนี้ถูกลบแล้ว กรุณาดึงข้อมูลใหม่'); return; }
+        if (state.bills.some(b => b.id !== state.editingId && billKey(b) === billKey(record))) {
           showToast(`มีบิลเลขที่ ${record.billNo} วันที่นี้อยู่ในระบบแล้ว (ตรวจเลขบิล หรือลบบิลตัวอย่างออกก่อน)`);
           return;
         }
@@ -3885,7 +4006,7 @@
       });
       document.getElementById('btnGasDisconnect').addEventListener('click', () => {
         state.gasUrl = '';
-        try { localStorage.removeItem(GAS_URL_KEY); } catch (e) {}
+        try { localStorage.setItem(GAS_URL_KEY, ''); } catch (e) {}
         document.getElementById('inputGasUrl').value = '';
         updateCloudBadge(null, 'offline');
         showToast('ยกเลิกการเชื่อมต่อ Sheet แล้ว (กลับเป็นโหมดเครื่อง)');
@@ -3893,10 +4014,12 @@
       document.getElementById('btnGasPull').addEventListener('click', () => { if (confirm('ข้อมูลบนเครื่องนี้จะถูกแทนที่ด้วยข้อมูลจาก Google Sheet ต้องการทำต่อไหม?')) gasPull(); });
       document.getElementById('btnGasPush').addEventListener('click', async () => {
         if (!state.gasUrl) { showToast('กรุณาบันทึก GAS Web App URL ก่อน'); return; }
-        if (!confirm('ส่งบิล/เรท/ตั้งค่าบนเครื่องนี้ขึ้น Google Sheets (เพิ่มและอัปเดตเท่านั้น ไม่ลบข้อมูลเดิมใน Sheet) ต้องการทำต่อไหม?')) return;
+        if (!confirm('ส่งเฉพาะบิลที่ค้างซิงก์ พร้อมเรทและตั้งค่าขึ้น Google Sheets (เพิ่มและอัปเดตเท่านั้น ไม่ลบข้อมูลเดิมใน Sheet) ต้องการทำต่อไหม?')) return;
         // ไม่ใช้ syncAll เพราะมันล้างแถวทั้งชีตแล้วเขียนทับด้วยข้อมูลเครื่องนี้ → บิลที่เครื่องนี้ไม่มีจะหายถาวร
         let fail = 0;
-        for (const b of state.bills.filter(x => x.synced !== undefined || x.savedAt)) {
+        await state.syncChain;
+        for (const b of state.bills.filter(x => x.synced === false)) {
+          if (b.conflict || deleting.has(b.id) || !state.bills.includes(b)) { fail++; continue; }
           const r = await gasPost({ action: 'saveBill', bill: b, imageBase64: '' });
           if (r && r.ok) b.synced = true; else fail++;
         }
@@ -3939,19 +4062,35 @@
         const m = document.getElementById('deleteModal');
         m.classList.add('hidden'); m.classList.remove('flex');
       });
-      document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
-        if (state.deletingId) {
-          const delId = state.deletingId;
-          state.bills = state.bills.filter(b => b.id !== delId);
-          state.deletingId = null;
-          saveState();
-          if (state.gasUrl) gasPost({ action: 'deleteBill', id: delId });
-          renderLedger();
-          renderDashboard();
-          showToast('ลบบิลออกจากบัญชีแล้ว');
+      const confirmDelete = document.getElementById('confirmDeleteBtn');
+      confirmDelete.addEventListener('click', async () => {
+        const id = state.deletingId;
+        const expectedKey = state.deleteKey;
+        const endpoint = state.gasUrl;
+        const bill = state.bills.find(b=>b.id === id);
+        const modal = document.getElementById('deleteModal');
+        modal.classList.add('hidden'); modal.classList.remove('flex');
+        if (!bill || !id || deleting.has(id) || billKey(bill) !== expectedKey) return;
+        if (!endpoint && bill.synced === true) { showToast('เชื่อมต่อ Sheet ก่อนลบบิลที่ซิงก์แล้ว'); return; }
+        deleting.add(id); confirmDelete.disabled = true;
+        try {
+          await state.syncChain;
+          if (endpoint !== state.gasUrl) return;
+          if (endpoint) {
+            showToast('กำลังยืนยันการลบกับ Google Sheets');
+            const result = await gasPost({action:'deleteBill',id,expectedKey});
+            if (!result?.ok || result.action !== 'deleteBill' || String(result.id) !== String(id)) {
+              showToast('ยังยืนยันการลบไม่ได้ กรุณาดึงข้อมูลใหม่แล้วตรวจอีกครั้ง'); return;
+            }
+          }
+          ++pullGeneration;
+          state.bills = state.bills.filter(b=>b.id !== id);
+          if (state.editingId === id) resetForm();
+          saveState(); renderLedger(); renderDashboard(); renderFleet();
+          showToast(endpoint ? 'ยืนยันการลบจาก Google Sheets แล้ว' : 'ลบบิลในเครื่องแล้ว');
+        } finally {
+          deleting.delete(id); confirmDelete.disabled = false; state.deletingId = null;
         }
-        const m = document.getElementById('deleteModal');
-        m.classList.add('hidden'); m.classList.remove('flex');
       });
     }
 
