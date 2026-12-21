@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -13,7 +13,6 @@
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />
   <title>ไร่อ้อยเลิศชัย — ระบบลงบิลและบัญชีอ้อย</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -21,380 +20,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --cane-deep: #07120c;
-      --cane-forest: #0f2419;
-      --cane-emerald: #10b981;
-      --cane-mint: #34d399;
-      --cane-lime: #84cc16;
-      --harvest-amber: #f59e0b;
-      --harvest-orange: #f97316;
-      --harvest-deep: #ea580c;
-
-      /* Smoked Frosted Glass Tokens */
-      --glass-shell-bg: rgba(18, 22, 19, 0.54);
-      --glass-shell-border: rgba(255, 255, 255, 0.16);
-      --glass-card-bg: rgba(255, 255, 255, 0.085);
-      --glass-card-bg-strong: rgba(255, 255, 255, 0.125);
-      --glass-card-border: rgba(255, 255, 255, 0.14);
-      --glass-dock-bg: rgba(20, 24, 21, 0.58);
-      --glass-input-bg: rgba(10, 16, 13, 0.48);
-
-      --text-primary: rgba(255, 255, 255, 0.95);
-      --text-secondary: rgba(255, 255, 255, 0.72);
-      --text-muted: rgba(255, 255, 255, 0.52);
-    }
-
-    * { box-sizing: border-box; }
-
-    html {
-      max-width: 100%;
-      min-height: 100%;
-      background-color: #0b1911;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: 'Noto Sans Thai', 'Inter', system-ui, -apple-system, sans-serif;
-      line-height: 1.5;
-      color: var(--text-primary);
-      background: transparent;
-      min-height: 100vh;
-      max-width: 100%;
-      overflow-x: clip;
-      overflow-wrap: anywhere;
-      position: relative;
-    }
-
-    /* Full-bleed crisp sugarcane plantation backdrop (edge-to-edge under iPhone notch & home bar) */
-    .cane-scene-bg {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      height: 100lvh;
-      min-height: -webkit-fill-available;
-      z-index: 0;
-      background-color: #0b1911;
-      background-image: var(--bg-sugarcane-url, url("./assets/images/bg-sugarcane.jpg"));
-      background-size: cover;
-      background-position: center 42%;
-      background-repeat: no-repeat;
-      transform: none;
-    }
-    @media (max-width: 767px), (orientation: portrait) {
-      .cane-scene-bg {
-        background-image: var(--bg-sugarcane-url, url("./assets/images/bg-sugarcane-mobile.jpg"));
-        background-position: center top;
-      }
-      html, body {
-        margin: 0;
-        padding: 0;
-        width: 100%;
-        scrollbar-width: none;
-      }
-      html::-webkit-scrollbar,
-      body::-webkit-scrollbar {
-        display: none;
-        width: 0;
-        height: 0;
-      }
-      .glass-workspace-shell,
-      .glass-main-frame {
-        margin: 0 !important;
-        padding: 0 !important;
-        border: none !important;
-        border-radius: 0 !important;
-        background: transparent !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-        box-shadow: none !important;
-      }
-    }
-    .cane-scene-overlay {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      height: 100lvh;
-      z-index: 1;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse 58% 52% at 88% 76%, rgba(245, 158, 11, 0.16), transparent 70%),
-        radial-gradient(ellipse 46% 42% at 14% 16%, rgba(16, 185, 129, 0.08), transparent 68%),
-        linear-gradient(180deg, rgba(6, 14, 10, 0.16) 0%, rgba(6, 14, 10, 0.06) 44%, rgba(5, 12, 8, 0.28) 100%);
-    }
-
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-      font-family: 'Inter', 'Noto Sans Thai', sans-serif;
-      white-space: nowrap;
-      overflow-wrap: normal;
-    }
-
-    /* Outer Desktop Floating Glass Shell */
-    .glass-workspace-shell {
-      position: relative;
-      z-index: 2;
-    }
-    @media (min-width: 768px) {
-      .glass-workspace-shell {
-        display: flex;
-        align-items: flex-start;
-        gap: 1.25rem;
-        max-width: 1240px;
-        margin: 2.25rem auto 3rem;
-        padding: 0 2rem;
-      }
-      .glass-main-frame {
-        flex: 1 1 auto;
-        min-width: 0;
-        border-radius: 32px;
-        background:
-          radial-gradient(circle at 88% 86%, rgba(245, 158, 11, 0.18), transparent 44%),
-          radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.10), transparent 40%),
-          rgba(18, 22, 19, 0.42);
-        backdrop-filter: blur(20px) saturate(142%);
-        -webkit-backdrop-filter: blur(20px) saturate(142%);
-        border: 1px solid var(--glass-shell-border);
-        box-shadow:
-          0 36px 80px -24px rgba(0, 0, 0, 0.72),
-          0 12px 28px -12px rgba(0, 0, 0, 0.45),
-          inset 0 1px 0 rgba(255, 255, 255, 0.24),
-          inset 0 -1px 0 rgba(255, 255, 255, 0.06);
-        overflow: hidden;
-      }
-      /* Left Floating Vertical Pill Dock */
-      .floating-pill-dock {
-        position: sticky;
-        top: 1.75rem;
-        flex: 0 0 68px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 0.65rem;
-        padding: 0.75rem 0.55rem;
-        border-radius: 999px;
-        background: rgba(24, 28, 25, 0.52);
-        backdrop-filter: blur(26px) saturate(145%);
-        -webkit-backdrop-filter: blur(26px) saturate(145%);
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        box-shadow:
-          0 24px 50px -16px rgba(0, 0, 0, 0.65),
-          inset 0 1px 0 rgba(255, 255, 255, 0.24);
-      }
-      .floating-pill-dock .nav-btn {
-        position: relative;
-        width: 48px;
-        height: 48px;
-        padding: 0;
-        border-radius: 999px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: rgba(255, 255, 255, 0.72);
-        background: transparent;
-        border: 1px solid transparent;
-        transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-      .floating-pill-dock .nav-btn:hover {
-        color: #ffffff;
-        background: rgba(255, 255, 255, 0.12);
-        border-color: rgba(255, 255, 255, 0.16);
-      }
-      .floating-pill-dock .nav-btn .nav-label {
-        position: absolute;
-        left: 60px;
-        white-space: nowrap;
-        padding: 0.35rem 0.7rem;
-        border-radius: 10px;
-        background: rgba(14, 18, 16, 0.92);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        color: #fff;
-        font-size: 12px;
-        font-weight: 600;
-        opacity: 0;
-        pointer-events: none;
-        transform: translateX(-6px);
-        transition: opacity 0.18s ease, transform 0.18s ease;
-        box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.6);
-        z-index: 60;
-      }
-      .floating-pill-dock .nav-btn:hover .nav-label {
-        opacity: 1;
-        transform: translateX(0);
-      }
-      .floating-pill-dock .dock-badge {
-        position: absolute;
-        top: 4px;
-        right: 3px;
-        min-width: 18px;
-        height: 18px;
-        padding: 0 4px;
-        border-radius: 999px;
-        background: linear-gradient(145deg, #34d399, #059669);
-        color: #fff;
-        font-size: 10px;
-        font-weight: 800;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.55);
-      }
-      .floating-pill-dock .nav-btn-active {
-        background: linear-gradient(145deg, #fb923c, #ea580c) !important;
-        color: #ffffff !important;
-        border-color: rgba(255, 237, 213, 0.45) !important;
-        box-shadow:
-          0 10px 24px -4px rgba(249, 115, 22, 0.65),
-          inset 0 2px 3px rgba(255, 255, 255, 0.42),
-          inset 0 -3px 6px rgba(154, 52, 18, 0.35) !important;
-      }
-      .floating-pill-dock .nav-btn-active::after {
-        content: "";
-        position: absolute;
-        top: 4px;
-        left: 8px;
-        right: 8px;
-        height: 40%;
-        border-radius: 999px;
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0));
-        pointer-events: none;
-      }
-    }
-
-    /* Frosted Glass Cards ("วุ้นๆขุ่นๆ") */
-    .depth-card {
-      background:
-        linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.055) 100%);
-      backdrop-filter: blur(22px) saturate(135%);
-      -webkit-backdrop-filter: blur(22px) saturate(135%);
-      border: 1px solid var(--glass-card-border);
-      box-shadow:
-        0 20px 44px -18px rgba(0, 0, 0, 0.48),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.04);
-      color: var(--text-primary);
-    }
-
-    /* Warm Harvest Amber Ambient Glass Card (Hero Chart / Feature Panel) */
-    .glass-card-warm {
-      background:
-        radial-gradient(circle at 22% 18%, rgba(245, 158, 11, 0.28), transparent 56%),
-        radial-gradient(circle at 86% 85%, rgba(16, 185, 129, 0.18), transparent 52%),
-        linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.05) 100%);
-      backdrop-filter: blur(24px) saturate(140%);
-      -webkit-backdrop-filter: blur(24px) saturate(140%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow:
-        0 24px 48px -20px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.26);
-    }
-
-    .depth-card-hover {
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease, background 0.24s ease;
-    }
-    .depth-card-hover:hover {
-      transform: translateY(-2px);
-      border-color: rgba(255, 255, 255, 0.26);
-      box-shadow:
-        0 26px 52px -18px rgba(0, 0, 0, 0.58),
-        inset 0 1px 0 rgba(255, 255, 255, 0.30);
-    }
-
-    .glass-dark {
-      background: linear-gradient(145deg, rgba(11, 24, 17, 0.66), rgba(14, 34, 24, 0.52));
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.20);
-      box-shadow:
-        0 20px 40px -15px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.24);
-    }
-
-    .glass-pill {
-      background: rgba(10, 18, 14, 0.50);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-    }
-
-    .hero-shadow {
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow:
-        0 28px 60px -22px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    }
-
-    /* Tactile Glossy 3D Icon Badges */
-    .icon-3d-green,
-    .icon-3d-amber,
-    .icon-3d-sky,
-    .icon-3d-slate,
-    .icon-3d-glass {
-      position: relative;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.38);
-    }
-    .icon-3d-green::after,
-    .icon-3d-amber::after,
-    .icon-3d-sky::after,
-    .icon-3d-slate::after,
-    .icon-3d-glass::after {
-      content: "";
-      position: absolute;
-      top: 1px;
-      left: 10%;
-      right: 10%;
-      height: 44%;
-      border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.0) 100%);
-      pointer-events: none;
-    }
-    .icon-3d-green {
-      background: linear-gradient(155deg, #34d399 0%, #10b981 48%, #047857 100%);
-      box-shadow:
-        0 12px 24px -6px rgba(16, 185, 129, 0.62),
-        inset 0 2px 3px rgba(255, 255, 255, 0.58),
-        inset 0 -4px 8px rgba(4, 120, 87, 0.45);
-    }
-    .icon-3d-amber {
-      background: linear-gradient(155deg, #fde047 0%, #f59e0b 45%, #d97706 100%);
-      box-shadow:
-        0 12px 24px -6px rgba(245, 158, 11, 0.62),
-        inset 0 2px 3px rgba(255, 255, 255, 0.68),
-        inset 0 -4px 8px rgba(180, 83, 9, 0.42);
-    }
-    .icon-3d-sky {
-      background: linear-gradient(155deg, #7dd3fc 0%, #0ea5e9 50%, #0369a1 100%);
-      box-shadow:
-        0 12px 24px -6px rgba(14, 165, 233, 0.58),
-        inset 0 2px 3px rgba(255, 255, 255, 0.62),
-        inset 0 -4px 8px rgba(3, 105, 161, 0.42);
-    }
-    .icon-3d-slate {
-      background: linear-gradient(155deg, #64748b 0%, #334155 52%, #0f172a 100%);
-      box-shadow:
-        0 12px 24px -6px rgba(15, 23, 42, 0.65),
-        inset 0 2px 3px rgba(255, 255, 255, 0.42),
-        inset 0 -4px 8px rgba(0, 0, 0, 0.5);
-    }
-    .icon-3d-glass {
-      background: linear-gradient(155deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.10) 100%);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow:
-        0 10px 22px -6px rgba(0, 0, 0, 0.42),
-        inset 0 1px 2px rgba(255, 255, 255, 0.45),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.25);
-    }
-
     /* OCR scanner laser beam */
     @keyframes scanBeam {
       0% { top: 4%; opacity: 0.9; }
@@ -409,126 +34,6 @@
       background: linear-gradient(90deg, transparent, #34d399, #fde047, #34d399, transparent);
       box-shadow: 0 0 18px 4px rgba(52, 211, 153, 0.8);
       animation: scanBeam 2.1s ease-in-out infinite;
-    }
-
-    /* Cohesive Dark-Glass Theme Adaptation for Existing Utility Classes (excluding white .slip-paper) */
-    body.frosted-glass header {
-      background: linear-gradient(180deg, rgba(6, 14, 10, 0.34) 0%, rgba(6, 14, 10, 0.12) 68%, rgba(6, 14, 10, 0) 100%) !important;
-      border-bottom: none !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-      padding-top: env(safe-area-inset-top) !important;
-    }
-    @media (min-width: 768px) {
-      body.frosted-glass header {
-        background: transparent !important;
-        position: relative !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-      }
-    }
-
-    body.frosted-glass .mobile-bottom-nav {
-      left: 0 !important;
-      right: 0 !important;
-      bottom: 0 !important;
-      margin: 0 !important;
-      border-radius: 0 !important;
-      background: rgba(14, 20, 16, 0.68) !important;
-      border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
-      backdrop-filter: blur(24px) saturate(150%) !important;
-      -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
-      box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.42) !important;
-      padding-bottom: max(env(safe-area-inset-bottom), 6px) !important;
-    }
-    body.frosted-glass .mobile-bottom-nav .nav-btn-m {
-      color: rgba(255, 255, 255, 0.72) !important;
-    }
-    body.frosted-glass .mobile-bottom-nav .nav-btn-m.text-emerald-700,
-    body.frosted-glass .mobile-bottom-nav .nav-btn-m[aria-current="page"] {
-      color: #fdba74 !important;
-    }
-
-    /* Map dark text utilities cleanly to crisp light glass ink inside main views & modals */
-    body.frosted-glass :where(main, header, #deleteModal, #cloudModal, #truckModal) :is(.text-emerald-950, .text-slate-900, .text-slate-800) {
-      color: rgba(255, 255, 255, 0.95) !important;
-    }
-    body.frosted-glass :where(main, header, #deleteModal, #cloudModal, #truckModal) :is(.text-emerald-900\/65, .text-emerald-900\/70, .text-emerald-900\/60, .text-slate-700, .text-slate-600) {
-      color: rgba(255, 255, 255, 0.74) !important;
-    }
-    body.frosted-glass :where(main, header, #deleteModal, #cloudModal, #truckModal) :is(.text-slate-500, .text-slate-400) {
-      color: rgba(255, 255, 255, 0.56) !important;
-    }
-    body.frosted-glass :where(main, header, #deleteModal, #cloudModal, #truckModal) .text-emerald-700 {
-      color: #6ee7b7 !important;
-    }
-    body.frosted-glass :where(main, header, #deleteModal, #cloudModal, #truckModal) .text-emerald-800 {
-      color: #a7f3d0 !important;
-    }
-    body.frosted-glass :where(main, header, #deleteModal, #cloudModal, #truckModal) .text-amber-700 {
-      color: #fcd34d !important;
-    }
-
-    /* Map inner light surfaces (bg-white, bg-slate-50, bg-emerald-50) to smoky frosted chips */
-    body.frosted-glass :where(main, header, #deleteModal, #cloudModal, #truckModal) :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/85, .bg-white\/80) {
-      background-color: rgba(255, 255, 255, 0.085) !important;
-      border-color: rgba(255, 255, 255, 0.14) !important;
-      color: rgba(255, 255, 255, 0.94);
-    }
-    body.frosted-glass :where(main, header, #deleteModal, #cloudModal, #truckModal) :is(.bg-slate-50, .bg-slate-100, .bg-emerald-50\/60, .bg-emerald-50\/50) {
-      background-color: rgba(255, 255, 255, 0.07) !important;
-      border-color: rgba(255, 255, 255, 0.12) !important;
-    }
-    body.frosted-glass :where(main, header, #deleteModal, #cloudModal, #truckModal) .bg-emerald-50 {
-      background-color: rgba(16, 185, 129, 0.18) !important;
-      border-color: rgba(52, 211, 153, 0.30) !important;
-    }
-    body.frosted-glass :where(main, header, #deleteModal, #cloudModal, #truckModal) .bg-emerald-100 {
-      background-color: rgba(16, 185, 129, 0.24) !important;
-      color: #d1fae5 !important;
-    }
-    body.frosted-glass :where(main, header, #deleteModal, #cloudModal, #truckModal) .bg-amber-50 {
-      background-color: rgba(245, 158, 11, 0.18) !important;
-      border-color: rgba(251, 191, 36, 0.32) !important;
-    }
-    body.frosted-glass :where(main, header, #deleteModal, #cloudModal, #truckModal) .bg-amber-100 {
-      background-color: rgba(245, 158, 11, 0.24) !important;
-      color: #fef3c7 !important;
-    }
-    body.frosted-glass :where(main, header, #deleteModal, #cloudModal, #truckModal) :is(.border-slate-200, .border-slate-100, .border-emerald-950\/10, .border-emerald-950\/15, .border-emerald-100, .border-emerald-200) {
-      border-color: rgba(255, 255, 255, 0.14) !important;
-    }
-    body.frosted-glass :where(main, #deleteModal, #cloudModal, #truckModal) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
-      background-color: rgba(9, 15, 12, 0.52) !important;
-      border-color: rgba(255, 255, 255, 0.18) !important;
-      color: #ffffff !important;
-      color-scheme: dark;
-    }
-    body.frosted-glass :where(main, #deleteModal, #cloudModal, #truckModal) :is(input::placeholder, textarea::placeholder) {
-      color: rgba(255, 255, 255, 0.44) !important;
-    }
-    body.frosted-glass :where(main, #deleteModal, #cloudModal, #truckModal) select option {
-      background-color: #0e1712;
-      color: #ffffff;
-    }
-    body.frosted-glass #cloudModal > div,
-    body.frosted-glass #deleteModal > div,
-    body.frosted-glass #truckModal > div {
-      background: rgba(18, 24, 20, 0.84) !important;
-      backdrop-filter: blur(28px) saturate(150%) !important;
-      -webkit-backdrop-filter: blur(28px) saturate(150%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.18) !important;
-      color: #fff !important;
-    }
-    body.frosted-glass #slipModal > div {
-      background: rgba(20, 26, 22, 0.80) !important;
-      backdrop-filter: blur(26px) !important;
-      -webkit-backdrop-filter: blur(26px) !important;
-      border: 1px solid rgba(255, 255, 255, 0.18) !important;
-    }
-    body.frosted-glass #closeSlipModal {
-      background: rgba(255, 255, 255, 0.18) !important;
-      color: #fff !important;
-      border: 1px solid rgba(255, 255, 255, 0.25) !important;
     }
 
     /* Preserve authentic white paper look inside #slipModalContent */
@@ -578,312 +83,6 @@
       #ocrForm .bill-actions button[type="submit"] { font-size: 14px; gap: 5px; }
     }
 
-    /* Scrollbar */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); }
-    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(245, 158, 11, 0.55); }
-
-    /* Smooth view transition */
-    .view-panel { animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .nav-btn-active {
-      background: linear-gradient(145deg, #fb923c, #ea580c);
-      color: #ffffff;
-      box-shadow: 0 8px 20px -6px rgba(249, 115, 22, 0.65);
-    }
-
-    /* Quick add button warm amber glow */
-    #btnQuickAdd {
-      background: linear-gradient(145deg, #fb923c 0%, #f59e0b 52%, #d97706 100%) !important;
-      border: 1px solid rgba(255, 237, 213, 0.42) !important;
-      box-shadow: 0 10px 26px -6px rgba(249, 115, 22, 0.60), inset 0 1px 1px rgba(255,255,255,0.45) !important;
-    }
-
-    /* Hover highlights on clickable rows */
-    body.frosted-glass :where(main) .hover\:bg-white\/70:hover,
-    body.frosted-glass :where(main) .hover\:bg-emerald-50:hover,
-    body.frosted-glass :where(main) .hover\:bg-slate-50:hover {
-      background-color: rgba(255, 255, 255, 0.14) !important;
-    }
-
-    /* Group summary rows & tabs */
-    body.frosted-glass #groupSummary button,
-    body.frosted-glass #recentBillsContainer > div {
-      background-color: rgba(255, 255, 255, 0.065) !important;
-      border: 1px solid rgba(255, 255, 255, 0.11) !important;
-      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-    }
-    body.frosted-glass #groupSummary button:hover,
-    body.frosted-glass #recentBillsContainer > div:hover {
-      background-color: rgba(255, 255, 255, 0.12) !important;
-      border-color: rgba(255, 255, 255, 0.22) !important;
-      transform: translateY(-1px);
-    }
-
-    input[type="date"] {
-      -webkit-appearance: none;
-      appearance: none;
-      display: block;
-      width: 100% !important;
-      max-width: 100% !important;
-      min-width: 0 !important;
-      min-height: 40px;
-    }
-    @media (max-width: 767px) {
-      .desktop-nav { display: none !important; }
-      .floating-pill-dock { display: none !important; }
-      .glass-workspace-shell { display: block; padding: 0; margin: 0; }
-      .glass-main-frame { border-radius: 0; border: none; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
-      input, select, textarea { font-size: 16px !important; }
-      .depth-card { border-radius: 1.35rem; }
-      .text-\[10px\], .text-\[11px\] { font-size: 12px !important; }
-      .text-xs { font-size: 13px !important; }
-      body { padding-bottom: max(calc(env(safe-area-inset-bottom) + 34px), 52px) !important; }
-      input, select { min-height: 48px; }
-      .grid > *, .flex > * { min-width: 0; }
-    }
-    @media (min-width: 768px) {
-      .mobile-bottom-nav { display: none !important; }
-    }
-
-    button, select, input { touch-action: manipulation; }
-    input, select, textarea, button, pre, code { overflow-wrap: normal; }
-    #parsedQueueButtons button { max-width: 100%; text-align: left; }
-    #toast > div { max-width: 100%; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { scrollbar-width: none; }
-    .step-dot { display:inline-flex; height:26px; width:26px; align-items:center; justify-content:center; border-radius:99px; background:linear-gradient(145deg,#34d399,#059669); color:#fff; font-size:13px; font-weight:800; box-shadow:0 6px 14px -4px rgba(16,185,129,0.6); }
-    details > summary { list-style: none; }
-    details > summary::-webkit-details-marker { display: none; }
-    details[open] .chev { transform: rotate(180deg); }
-  
-    /* === TRUE 3D ICON ASSETS === */
-    .icon-3d-img {
-      display: block;
-      object-fit: contain;
-      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.42)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.28));
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
-      pointer-events: none;
-      user-select: none;
-    }
-    .icon-3d-img-sm {
-      width: 1.5rem;
-      height: 1.5rem;
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
-    }
-    .icon-3d-wrap {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      border-radius: 1rem;
-      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.14), rgba(16, 26, 20, 0.46) 72%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 18px rgba(0, 0, 0, 0.30);
-    }
-    .icon-3d-wrap:hover .icon-3d-img,
-    .depth-card:hover .truck-card-3d,
-    .glass-card-warm:hover .icon-3d-img {
-      transform: translateY(-2px) scale(1.06);
-      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.48)) drop-shadow(0 0 10px rgba(245, 158, 11, 0.18));
-    }
-    .fleet-hero-3d-truck {
-      position: absolute;
-      right: 1.5rem;
-      bottom: 0.25rem;
-      width: 240px;
-      height: 240px;
-      object-fit: contain;
-      filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.58)) drop-shadow(0 0 26px rgba(245, 158, 11, 0.22));
-      pointer-events: none;
-      z-index: 5;
-      display: none;
-    }
-    @media (min-width: 768px) {
-      .fleet-hero-3d-truck {
-        display: block;
-      }
-    }
-    @media (min-width: 1024px) {
-      .fleet-hero-3d-truck {
-        right: 2.5rem;
-        width: 270px;
-        height: 270px;
-      }
-    }
-
-    /* === CLEAN WHITE THEME (EASY TO READ IN SUNLIGHT) === */
-    body.clean-light {
-      background-color: #f6f8f7 !important;
-      color: #0f2419 !important;
-    }
-    body.clean-light .cane-scene-bg,
-    body.clean-light .cane-scene-overlay {
-      display: none !important;
-    }
-    body.clean-light html,
-    html:has(body.clean-light) {
-      background-color: #f6f8f7 !important;
-    }
-    /* Crisp edge-to-edge white header flush with iPhone notch */
-    body.clean-light header {
-      background: rgba(255, 255, 255, 0.94) !important;
-      border-bottom: 1px solid rgba(15, 36, 25, 0.08) !important;
-      backdrop-filter: blur(18px) !important;
-      -webkit-backdrop-filter: blur(18px) !important;
-      padding-top: env(safe-area-inset-top) !important;
-      box-shadow: 0 2px 10px -4px rgba(15, 36, 25, 0.06);
-    }
-    /* Crisp bottom dock flush with iPhone bottom edge */
-    body.clean-light .mobile-bottom-nav {
-      left: 0 !important;
-      right: 0 !important;
-      bottom: 0 !important;
-      margin: 0 !important;
-      border-radius: 0 !important;
-      background: rgba(255, 255, 255, 0.96) !important;
-      border-top: 1px solid rgba(15, 36, 25, 0.09) !important;
-      backdrop-filter: blur(20px) !important;
-      -webkit-backdrop-filter: blur(20px) !important;
-      box-shadow: 0 -8px 24px -10px rgba(15, 36, 25, 0.09) !important;
-      padding-bottom: max(env(safe-area-inset-bottom), 6px) !important;
-    }
-    /* Clean white elevated cards */
-    body.clean-light .depth-card,
-    body.clean-light .glass-card-warm {
-      background: #ffffff !important;
-      border: 1px solid rgba(15, 36, 25, 0.08) !important;
-      box-shadow: 0 6px 22px -12px rgba(15, 36, 25, 0.12), 0 1px 3px rgba(15, 36, 25, 0.04) !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-      color: #0f2419 !important;
-    }
-    /* Fix explicit white text inside truck weight chart card header */
-    body.clean-light .glass-card-warm h3,
-    body.clean-light .glass-card-warm .text-white {
-      color: #0f2419 !important;
-    }
-    body.clean-light .glass-card-warm p,
-    body.clean-light .glass-card-warm .text-white\/60 {
-      color: #64748b !important;
-    }
-    body.clean-light #truckWeightTotalBadge {
-      background: #ecfdf5 !important;
-      color: #047857 !important;
-      border: 1px solid #a7f3d0 !important;
-    }
-    /* Crisp light 3D icon pedestals so glossy 3D WebP icons pop on white */
-    body.clean-light .icon-3d-wrap {
-      background: linear-gradient(145deg, #ffffff 0%, #f0f6f2 100%) !important;
-      border: 1px solid rgba(16, 185, 129, 0.18) !important;
-      box-shadow: 0 8px 18px -8px rgba(15, 36, 25, 0.16), inset 0 1px 0 #ffffff !important;
-    }
-    body.clean-light .icon-3d-img {
-      filter: drop-shadow(0 6px 10px rgba(15, 36, 25, 0.18)) drop-shadow(0 2px 3px rgba(15, 36, 25, 0.10)) !important;
-    }
-    body.clean-light .icon-3d-img-sm {
-      filter: drop-shadow(0 2px 4px rgba(15, 36, 25, 0.18)) !important;
-    }
-    /* Keep hero photo card dark emerald inside for contrast on its white metrics */
-    body.clean-light .hero-shadow {
-      box-shadow: 0 18px 38px -18px rgba(6, 78, 59, 0.42) !important;
-      border: 1px solid rgba(6, 78, 59, 0.18) !important;
-    }
-    /* Desktop floating white frame & pill dock */
-    @media (min-width: 768px) {
-      body.clean-light .glass-main-frame {
-        background: #ffffff !important;
-        border: 1px solid rgba(15, 36, 25, 0.08) !important;
-        box-shadow: 0 24px 60px -28px rgba(15, 36, 25, 0.14) !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-      }
-      body.clean-light .floating-pill-dock {
-        background: #ffffff !important;
-        border: 1px solid rgba(15, 36, 25, 0.09) !important;
-        box-shadow: 0 16px 40px -16px rgba(15, 36, 25, 0.16) !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-      }
-      body.clean-light .floating-pill-dock .nav-btn {
-        color: #475569 !important;
-      }
-      body.clean-light .floating-pill-dock .nav-btn:hover {
-        color: #0f2419 !important;
-        background: #f1f5f9 !important;
-      }
-      body.clean-light .floating-pill-dock .nav-btn-active {
-        background: linear-gradient(145deg, #10b981, #047857) !important;
-        color: #ffffff !important;
-        border-color: rgba(16, 185, 129, 0.35) !important;
-        box-shadow: 0 10px 22px -6px rgba(16, 185, 129, 0.45) !important;
-      }
-    }
-    @media (max-width: 767px) {
-      body.clean-light .glass-workspace-shell,
-      body.clean-light .glass-main-frame {
-        margin: 0 !important;
-        padding: 0 !important;
-        border: none !important;
-        border-radius: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
-      }
-    }
-
-    /* === FLUSH EDGE-TO-EDGE TOP & BOTTOM (MOBILE + DESKTOP) === */
-    html, body {
-      margin: 0 !important;
-      padding-top: 0 !important;
-    }
-    body.clean-light header {
-      top: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      margin: 0 !important;
-      padding-top: max(calc(env(safe-area-inset-top) - 10px), 2px) !important;
-      padding-bottom: 0 !important;
-    }
-    body.clean-light .mobile-bottom-nav {
-      left: 0 !important;
-      right: 0 !important;
-      bottom: 0 !important;
-      margin: 0 !important;
-      border-radius: 0 !important;
-      padding-top: 2px !important;
-      padding-bottom: max(calc(env(safe-area-inset-bottom) - 20px), 4px) !important;
-    }
-    body.clean-light .mobile-bottom-nav .nav-btn-m {
-      min-height: 44px !important;
-      padding-top: 2px !important;
-      padding-bottom: 2px !important;
-    }
-    @media (min-width: 768px) {
-      body.clean-light .glass-workspace-shell {
-        max-width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        gap: 0.75rem !important;
-        min-height: 100vh !important;
-      }
-      body.clean-light .floating-pill-dock {
-        top: 0.75rem !important;
-        margin: 0.75rem 0 0.75rem 0.75rem !important;
-      }
-      body.clean-light .glass-main-frame {
-        border-radius: 0 !important;
-        border-top: none !important;
-        border-bottom: none !important;
-        border-right: none !important;
-        min-height: 100vh !important;
-      }
-    }
-
     /* ===== FIX: แถบบันทึกไม่ทับฟอร์ม/แถบเมนู + จัดไอคอนในช่องให้อยู่กึ่งกลาง ===== */
     input[type="date"] {
       display: flex !important;
@@ -900,160 +99,326 @@
       margin: 0; padding: 0; align-self: center; display: flex; align-items: center; justify-content: center;
     }
     button svg, button i[data-lucide] { flex-shrink: 0; }
-    @media (max-width: 767px) {
-      body { padding-bottom: max(calc(env(safe-area-inset-bottom) + 120px), 150px) !important; }
-    }
-    /* Each mobile chart label occupies its own space above the bar. */
-    #mobileTruckChart { display:none }
-    #goalChart { aspect-ratio:1; min-width:0; align-self:center }
-    #goalChart svg { width:100%; height:auto; display:block; -webkit-text-size-adjust:100%; text-size-adjust:100% }
-    #goalMetrics dd { min-width:0; max-width:100%; overflow-wrap:anywhere; margin-left:auto; text-align:right }
-    @media (max-width:767px) {
-      #annualGoalCard, #truckCard, #groupCard { min-width:0; padding:clamp(12px,3.8vw,18px) }
-      #annualGoalCard #goalCardTitle { white-space:normal; line-height:1.45; overflow:visible; font-size:15px }
-      #annualGoalCard #goalCardSub { line-height:1.55; margin-top:2px }
-      #annualGoalCard #goalPanel {
-        display:grid; grid-template-columns:minmax(0,1fr); justify-items:center;
-        row-gap:14px; padding:14px clamp(10px,3.5vw,18px);
-      }
-      #goalPanel #goalChart { width:clamp(146px,45vw,182px); max-width:100%; margin:auto }
-      #goalPanel #goalMetrics { width:100%; max-width:360px; font-size:14px; line-height:1.55 }
-      #goalMetrics > div { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 10px }
-      #goalMetrics dt { flex:none }
-      #goalMetrics > div + div { margin-top:9px }
-      #goalTripsEst, #truckWeightTotalBadge { max-width:100%; overflow-wrap:anywhere; white-space:normal; line-height:1.6 }
-      #groupCard > div:first-child, #groupSummary [data-gkey] > div:first-child { flex-wrap:wrap; gap:8px }
-      #groupCard [data-group] { padding-inline:12px }
-      #groupSummary [data-gkey] .text-right { margin-left:auto; max-width:100%; overflow-wrap:anywhere }
-      #truckCanvasWrap { display:none }
-      #truckCard h3 { font-size:15px; line-height:1.5 }
-      #truckCard p { line-height:1.55 }
-      #mobileTruckChart { display:grid; grid-template-columns:minmax(0,1fr); gap:17px; margin-top:18px }
-      .truck-row { min-width:0; font-size:14px; line-height:1.55; font-variant-numeric:tabular-nums }
-      .truck-caption { display:flex; flex-wrap:wrap; gap:2px 12px; align-items:baseline; justify-content:space-between }
-      .truck-caption strong, .truck-caption span { max-width:100%; overflow-wrap:anywhere }
-      .truck-caption strong { color:#17372e }
-      .truck-caption span { margin-left:auto; text-align:right; font-weight:700; color:#047857 }
-      .truck-caption small { font-size:12px; color:#526b62; font-weight:500 }
-      .truck-track { height:11px; margin-top:6px; border-radius:14px; background:#e7f1ed; overflow:hidden }
-      .truck-track i { display:block; height:100%; background:linear-gradient(90deg,#047857,#34d399); border-radius:inherit }
-    }
-    @media (max-width:370px) {
-      #annualGoalCard .icon-3d-wrap, #truckCard .icon-3d-wrap { display:none }
-      #goalPanel #goalMetrics, .truck-row { font-size:13px }
-      #annualGoalCard #goalCardTitle { font-size:14px }
-    }
-    @media (min-width:540px) and (max-width:767px) {
-      #annualGoalCard #goalPanel { grid-template-columns: 160px minmax(0,1fr); column-gap:22px }
-    }
+:root{--ink:#153c34;--muted:#637b75;--pine:#08634e;--rule:#dfe9e4;--paper:#f3f7f4;--card-shadow:0 4px 12px #123a2a04,0 1px 3px #123a2a06;--gap:18px}
+*{box-sizing:border-box}
+html,body{background:var(--paper);color:var(--ink);margin:0;min-height:100%;font:16px/1.55 Inter,"Noto Sans Thai",Tahoma,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+body.clean-light{padding-bottom:40px}
+:where(button,select,input){font:inherit;touch-action:manipulation}
+button{cursor:pointer;transition:background-color .2s,color .2s,box-shadow .2s,transform .2s}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid #42b68e;outline-offset:3px}
+[hidden],.view-panel.hidden,#dashFilterPanel.hidden,#goalEditRow.hidden,#dashFilterCount.hidden,#btnSaveAllQueue.hidden{display:none!important}
+.app-width{width:calc(100% - 72px);max-width:1232px;margin-inline:auto}
+main.app-width{padding-top:28px}
+.farm-header{position:sticky;top:0;z-index:40;background:#fffffffa;border-bottom:1px solid var(--rule);padding-top:env(safe-area-inset-top)}
+.farm-header .topbar,.brand,.topnav,.top-actions,.topbar button,.dash-head,.tools,.switcher,.tile-head,.tile-head h3,.soft-action,.yield-title,.yield-value,.income,.goal-foot,.gauge-info,.rank-line,.truck-line,.fleet-heading,#btnToggleFilters{display:flex;align-items:center}
+.topbar,.dash-head,.tile-head,.gauge-info,.rank-line,.truck-line,.goal-foot{justify-content:space-between;gap:12px}
+.topbar{min-height:76px}
+.brand{gap:11px}
+.brand h1{font-size:19px;font-weight:800;line-height:1.4}
+.brand small{display:block;font-size:11px;color:var(--muted)}
+.topnav{gap:4px}
+.topbar button{gap:8px;font-weight:650;font-size:14px;height:42px;padding:0 16px;border-radius:12px;white-space:nowrap}
+.topbar button svg,.tools svg,.soft-action svg,.yield-title svg,.recent-row svg{width:18px;height:18px;flex:none}
+.topnav button{color:var(--muted)}
+.topnav button:hover,.switcher button:hover,.soft-action:hover,#btnCloudSync:hover,#btnToggleFilters:hover{background:#eef6f1;color:var(--pine)}
+.topnav button.nav-btn-active{background:#e4f4ed;color:#04624b}
+#navBillCount{font-size:11px;background:#143e3210;line-height:20px;padding:0 6px;border-radius:7px}
+.top-actions{gap:10px}
+#btnCloudSync{color:#526963;font-size:12px;padding:0 10px}
+#cloudDot{position:static;display:block;box-shadow:none;width:8px;height:8px;border-radius:50%}
+#btnCloudSync svg{width:14px}
+#btnQuickAdd,#btnRunOCR,#ocrForm button[type=submit],#btnExportCsv{background:#09664f;color:white;box-shadow:0 3px 6px #0e57371a}
+#btnQuickAdd:hover,#btnExportCsv:hover,#btnRunOCR:hover{background:#064c3d}
+.mobile-bottom-nav{display:none}
+.tile,.clean-light .depth-card{min-width:0;background:white;border:1px solid var(--rule);border-radius:20px;box-shadow:var(--card-shadow)}
+.tile{padding:21px 24px}
+.dash-head{margin-bottom:20px}
+.dash-head h2,.fleet-heading h2,#view-scan h2,#view-ledger h2{font-size:clamp(21px,2vw,26px);font-weight:800;letter-spacing:-.4px}
+#dashFilterStatus,#recentSubtitle,.fleet-heading p{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.tools{gap:10px}
+.switcher{border-radius:13px;background:#e7efea;padding:4px;gap:2px}
+.switcher button{flex:none;min-height:35px;border-radius:10px;color:#536d64;padding:0 15px;font-size:13px;font-weight:600;white-space:nowrap}
+.switcher button[aria-pressed=true]{background:white;color:#006347;box-shadow:0 1px 4px #183d3221}
+.switcher.small button{padding:0 12px;min-height:29px}
+#btnToggleFilters{position:relative;justify-content:center;min-height:43px;min-width:43px;gap:8px;padding:0 15px;border:1px solid var(--rule);background:white;font-size:13px;font-weight:650;border-radius:12px}
+#btnToggleFilters[aria-expanded=true]{border-color:#83c4ac;background:#e8f8ef}
+#dashFilterCount{position:absolute;right:-6px;top:-6px;font-size:11px;padding:0 6px;line-height:19px;color:white;border-radius:20px;background:#087454}
+#dashFilterPanel{margin:0 0 var(--gap)}
+.dash-grid{display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr);gap:var(--gap)}
+.dash-grid>*{min-width:0}
+.tile-head{min-height:36px;flex-wrap:wrap}
+.tile-head h3{font-size:17px;font-weight:750;gap:9px}
+.tile-head h3 svg{width:21px;height:21px;color:#0c8564;stroke-width:2}
+.soft-action{gap:7px;color:#087154;font-size:13px;font-weight:650;padding:6px 10px;border-radius:9px}
+#btnEditGoal{border:1px solid #d7e6df}
+.soft-action svg{width:15px}
+.yield-panel{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border-radius:20px;background:#073f35;color:white;box-shadow:0 8px 18px -10px #17463666}
+.harvest-art{position:absolute;right:0;bottom:0;width:100%;height:100%;max-height:330px;z-index:-2}
+.yield-content{background:linear-gradient(90deg,#073f35 0%,#073f3580 41%,transparent 70%);padding:27px 30px 22px;flex:1;display:flex;flex-direction:column;justify-content:center}
+.yield-title{gap:9px;font-weight:600;font-size:15px;color:#f3fff8}
+.yield-title svg{color:#c9ed99}
+#heroScopeLabel{font-size:11px;letter-spacing:.1px;line-height:1.6;border-radius:20px;color:#d5efe3;border:1px solid #c8f1e233;padding:3px 10px;background:#ffffff0d}
+.yield-value{font-size:19px;align-items:baseline;gap:11px;margin:10px 0 9px;font-weight:500}
+#heroTotalNet{font-size:clamp(39px,3.9vw,54px);line-height:1.18;letter-spacing:-1.8px;font-weight:740;overflow-wrap:anywhere}
+.income{font-size:14px;gap:10px;color:#cae3d9;flex-wrap:wrap}
+.income b{font-size:23px;letter-spacing:-.4px;color:#ffe097}
+.yield-bottom{background:#042f28bc;border-top:1px solid #d9fbee26;padding:17px 8px;display:grid;grid-template-columns:repeat(3,1fr);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.yield-bottom div{padding-left:22px}
+.yield-bottom div+div{border-left:1px solid #ffffff2c}
+.yield-bottom span{display:block;color:#c3dfd3;font-size:12px;margin-bottom:2px}
+.yield-bottom strong{font-size:20px;font-weight:700}
+.yield-bottom small{color:#c3dfd3;font-size:12px}
+#annualGoalCard{display:flex;flex-direction:column}
+#goalEditRow{margin-top:12px}
+#goalPanel{display:grid;grid-template-columns:minmax(0,39%) minmax(0,1fr);align-items:center;gap:clamp(15px,2vw,30px);margin:10px 0 12px;flex:1}
+#goalChart{width:100%;max-width:175px;margin:auto}
+#goalChart svg{width:100%;height:auto;display:block}
+#goalMetrics{font-size:13px}
+#goalMetrics>div{display:flex;align-items:center;justify-content:space-between;gap:2px 8px;flex-wrap:wrap;padding:9px 0}
+#goalMetrics>div:last-child{border-top:1px solid var(--rule);margin-top:4px}
+#goalMetrics dt{color:var(--muted);display:flex;align-items:center;gap:7px}
+#goalMetrics dt i{width:9px;height:9px;border-radius:3px;background:#0ca678}
+#goalMetrics dd{margin-left:auto;text-align:right;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+#goalCurrentTons{color:#057456}
+.goal-foot{border-top:1px solid var(--rule);padding-top:12px;font-size:12px;color:var(--muted);gap:5px;flex-wrap:wrap}
+#goalTripsEst{color:#8a5512;background:#fff5dd;padding:4px 9px;font-weight:650;border-radius:8px}
+#goalTripsEst.complete{background:#e5f6ea;color:#096449}
+.gauge-card{--start:#0b9069;--end:#67c980;--tone:#087754;padding-block:17px 19px}
+.gauge-card.fuel{--start:#d88d27;--end:#ffc957;--tone:#a75e09}
+.gauge-card .tile-head h3 svg,.gauge-card .tile-head strong{color:var(--tone)}
+.gauge-card .tile-head strong{font-size:24px;letter-spacing:-.5px}
+.gauge-info{font-size:13px;color:var(--muted);flex-wrap:wrap;gap:4px 12px}
+.gauge-info b{color:var(--ink)}
+.track{border-radius:100px;overflow:hidden;position:relative;background:#e9efec;height:10px;box-shadow:inset 0 1px 2px #113b3010}
+.track>span{display:block;height:100%;background:linear-gradient(95deg,var(--start,#108460),var(--end,#50be8c));border-radius:inherit;transform-origin:left}
+.gauge-card .track{height:16px;margin:10px 0 12px;border-radius:5px}
+.gauge-card .track::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,transparent calc(100% - 3px),white 0) 0 0 / calc(100% / 32) 100%}
+.gauge-card .track>span{border-radius:0}
+@media(prefers-reduced-motion:no-preference){
+ .track>span{animation:measure .55s cubic-bezier(.2,.7,.25,1)}
+ @keyframes measure{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ .goal-arc{animation:draw .75s ease-out}
+ @keyframes draw{from{stroke-dasharray:0 490.08845}}
+}
+.ranking{margin-top:6px;max-height:402px;overflow:auto;scrollbar-width:thin;scrollbar-color:#c4d8cd transparent}
+.rank-row{display:block;text-align:left;width:100%;padding:15px 1px 16px}
+.rank-row+.rank-row,.recent-row+.recent-row{border-top:1px solid #eaf0ed}
+.rank-row:hover,.recent-row:hover{background:#f7fbf8}
+.rank-line,.truck-line{font-size:14px;gap:5px 10px;margin-bottom:9px}
+.rank-line>div,.truck-line>div{min-width:0;overflow-wrap:anywhere}
+.rank-line strong,.truck-line strong{font-weight:700;font-size:15px}
+.rank-line b,.truck-line b{font-weight:720;color:#123f33;font-size:16px}
+.rank-line>span,.truck-line>span{flex:none;text-align:right;color:#627971;font-size:12px}
+.rank-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.rank-row .track{height:8px}
+.truck-line>div{display:flex;align-items:center;gap:10px}
+.truck-line em{font-weight:650;color:var(--start);font-style:normal;background:var(--tone);padding:5px 8px;font-size:12px;border-radius:8px}
+#truckWeightTotalBadge{font-size:12px;font-weight:600;color:#10694f;background:#eaf7f1;border-radius:8px;padding:6px 10px}
+#latest{margin-top:var(--gap)}
+#recentBillsContainer{margin-top:12px}
+.recent-row{display:grid;width:100%;grid-template-columns:1.24fr 1.3fr 1fr 1fr 22px;gap:14px;padding:15px 0;align-items:center;text-align:left;font-weight:600;font-size:14px}
+.recent-row span{min-width:0;overflow-wrap:anywhere}
+.recent-row small{display:block;color:var(--muted);font-weight:400;margin-top:3px;font-size:12px}
+.recent-row span:nth-child(4){text-align:right;color:#096448}
+.recent-row svg{color:#64857b}
+.dash-empty{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--muted);font-size:14px;padding:32px 6px}
+.dash-empty svg{width:19px}
+.fleet-heading{gap:14px;margin-bottom:20px}
+.icon-3d-wrap,.step-dot{display:inline-grid;place-items:center;background:#e7f5ee;color:#097252;border-radius:14px;flex:none}
+.step-dot{font-size:14px;width:26px;height:26px;background:#09674e;color:white;font-weight:700}
+#ocrForm input:focus,#dashFilterPanel select:focus,#view-ledger input:focus{border-color:#169572;outline:3px solid #dcf4e9}
+#plateQuickPills button{font-size:12px;padding:7px 10px;line-height:1.55}
+#plateQuickPills button:hover{background:#d8f4e6}
+#ocrProgressBar{background:linear-gradient(90deg,#44ce9a,#c6ef99)}
+#view-ledger .bg-emerald-950{background:#083f35}
+#view-ledger table th{font-size:13px;color:#58716a}
+#view-ledger tbody tr{border-bottom:1px solid var(--rule)}
+#view-ledger .tabular-nums{overflow-wrap:anywhere}
+#view-fleet .depth-card{border-top:3px solid #1da27c}
+#view-fleet .tabular-nums{overflow-wrap:anywhere}
+.glass-dark{background:#073e35ed;backdrop-filter:blur(14px)}
+#toast{z-index:90}
+@media(max-width:1050px){
+ .app-width{width:calc(100% - 40px)}
+ .topbar button{padding-inline:10px;font-size:13px}
+ .topnav button svg{display:none}
+ .brand small{display:none}
+ .tile{padding:17px}
+ .yield-content{padding:24px 22px}
+ .yield-bottom div{padding-left:14px}
+ #goalPanel{gap:12px}
+ #goalMetrics>div{padding-block:6px}
+ #goalMetrics dd{font-size:14px}
+ .gauge-info{font-size:12px}
+}
+@media(min-width:768px) and (max-width:900px){
+ .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .yield-panel .harvest-art{width:89%;height:77%;top:auto;bottom:18%}
+ .yield-content{background:linear-gradient(90deg,#073f35 10%,#073f3580 60%,transparent)}
+ .topbar{gap:4px;min-height:62px}
+ .brand h1{font-size:16px}.brand{gap:6px}
+ .brand svg{width:33px}
+ .top-actions{gap:0}
+ #navBillCount,#btnCloudSync svg{display:none}
+ #goalPanel{grid-template-columns:34% 1fr}
+ .tile-head h3{font-size:16px}
+ .yield-value{font-size:15px}
+ .yield-bottom strong{font-size:17px}
+ .yield-bottom small{font-size:11px}
+ .yield-bottom div{padding-left:9px}
+ .income b{font-size:20px}
+ .goal-foot{font-size:11px}
+ #goalMetrics{font-size:12px}
+}
+@media(max-width:767px){
+ :root{--gap:13px}
+ body.clean-light{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+ .app-width{width:calc(100% - 28px);max-width:630px}
+ main.app-width{padding-top:18px}
+ .topbar{min-height:60px}
+ .brand{gap:8px}
+ .brand h1{font-size:17px}
+ .brand svg{width:36px;height:36px}
+ .topnav,#btnQuickAdd,#btnToggleFilters>span{display:none}
+ #btnCloudSync{padding:0;gap:6px;font-size:12px}
+ .dash-head{display:block;margin-bottom:14px}
+ .dash-head>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+ #dashFilterStatus{font-size:12px}
+ .tools{margin-top:11px;gap:8px}
+ .tools .switcher{flex:1;justify-content:space-between}
+ .tools .switcher button{padding:0 7px;flex:auto;font-size:13px}
+ #btnToggleFilters{padding:0}
+ .dash-grid{grid-template-columns:minmax(0,1fr)}
+ .tile,.yield-panel,.clean-light .depth-card{border-radius:17px}
+ .yield-content{padding:21px 20px 17px}
+ .yield-title{font-size:14px;gap:7px}
+ #heroTotalNet{font-size:clamp(31px,8.8vw,43px);letter-spacing:-1.2px}
+ .yield-value{font-size:16px;gap:7px;margin:8px 0 6px}
+ .income{font-size:13px}
+ .income b{font-size:20px}
+ .harvest-art{height:78%;top:0;width:100%}
+ .yield-content{background:linear-gradient(90deg,#073f35 5%,#073f3599 41%,transparent 78%)}
+ .yield-bottom{padding:13px 5px}
+ .yield-bottom div{padding-left:13px}
+ .yield-bottom strong{font-size:18px}
+ .yield-bottom span,.yield-bottom small{font-size:11px}
+ .tile-head h3{font-size:16px;gap:7px}
+ .tile-head h3 svg{width:19px}
+ #goalChart{max-width:147px}
+ #goalMetrics>div{padding-block:7px}
+ .goal-foot{font-size:12px}
+ .gauge-card{padding-block:13px 15px}
+ .gauge-card .tile-head strong{font-size:22px}
+ .gauge-card .track{height:14px;margin:9px 0}
+ .gauge-card .track::after{background-size:calc(100% / 24) 100%}
+ .rank-row{padding-block:12px}
+ .recent-row{grid-template-columns:1fr 1fr 19px;gap:6px 8px;font-size:13px}
+ .recent-row span:nth-child(3){display:none}
+ .recent-row span:nth-child(2){grid-column:1/-1;grid-row:2;font-size:12px;color:var(--muted)}
+ .recent-row span:nth-child(2) small{display:inline;margin-left:6px}
+ .mobile-bottom-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;bottom:0;left:0;right:0;background:#fffffff7;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:40;box-shadow:0 -6px 22px #1638300b;border-top:1px solid var(--rule);padding:6px 4px calc(5px + env(safe-area-inset-bottom))}
+ .mobile-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 0;min-height:52px;font-weight:600;color:#637971;font-size:12px;border-radius:12px}
+ .mobile-bottom-nav button[aria-current=page]{background:#e7f6ef;color:#06624a}
+ .mobile-bottom-nav button svg{width:21px;height:21px}
+ .mobile-bottom-nav .add-mobile{color:#07694f}
+ .add-mobile span{display:grid;place-items:center;background:#087054;color:white;width:44px;height:44px;margin-top:-20px;border-radius:15px;box-shadow:0 0 0 4px white,0 4px 12px #09594430}
+ #view-ledger .depth-card{padding:14px}
+ #view-ledger h2{font-size:17px}
+ #view-ledger .bg-emerald-950{padding:13px;gap:8px;grid-template-columns:.55fr 1fr 1.25fr}
+ #view-ledger .bg-emerald-950 .tabular-nums{font-size:15px}
+ #view-ledger .bg-emerald-950 .text-xs{font-size:11px}
+ .grid>*,.flex>*{min-width:0}
+ input,select,textarea{font-size:16px!important;max-width:100%}
+ #toast{bottom:calc(94px + env(safe-area-inset-bottom))}
+}
+@media(max-width:389px){
+ .app-width{width:calc(100% - 22px)}
+ .tile{padding:14px}
+ .dash-head h2{font-size:18px}
+ #dashFilterStatus{font-size:11px}
+ .tools .switcher button{font-size:12px;padding:0 4px}
+ #heroScopeLabel{font-size:10px}
+ .yield-bottom div{padding-left:8px}
+ .yield-bottom strong{font-size:16px}
+ .yield-content{background:linear-gradient(90deg,#073f35 5%,#073f35ba 50%,transparent 94%);padding-inline:15px}
+ #goalPanel{grid-template-columns:36% 1fr;gap:9px}
+ #goalMetrics,#goalMetrics dd,.goal-foot{font-size:12px}
+ .tile-head{gap:6px}
+ .tile-head h3{font-size:15px}
+ .tile-head h3 svg{width:17px}
+ .tile-head .switcher button{font-size:12px;padding-inline:9px}
+ .mobile-bottom-nav button{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Maintain touch targets and the plate selector when the mobile keyboard opens. */
+input[type=date],.bill-actions>*{min-width:0;max-width:100%}
+#plateQuickPills[hidden],#mergePanel[hidden],#btnMergePair[hidden]{display:none!important}
+#heroEstRevenue,#heroTotalNet,.yield-bottom div{min-width:0;overflow-wrap:anywhere}
+#heroEstRevenue,.yield-value strong{text-shadow:0 2px 10px #062c2444}
+#goalMetrics dt,#goalMetrics dd{line-height:1.6}
+#view-dashboard p,#view-dashboard h2,#view-dashboard h3,#view-dashboard dl,#view-dashboard dd,.farm-header h1{margin-block:0}
+#view-dashboard dd{margin-inline-start:auto}
+#dashFilterPanel input,#dashFilterPanel select{width:100%}
+#btnEditGoal,.switcher.small button{min-height:34px}
+@media(max-width:767px){
+ .tile-head .soft-action{min-height:38px}
+ #view-ledger .depth-card>div:first-child{flex-wrap:wrap}
+ #plateQuickPills button{min-height:36px}
+ #view-fleet h3{overflow-wrap:anywhere}
+ #ocrForm .grid input{min-width:0}
+ #view-dashboard .dash-grid{align-items:start}
+}
+@media(min-width:540px) and (max-width:767px){.harvest-art{height:100%}}
+/* Keep the dashboard legible while external styles and icons load. */
+:where(button){padding:0;border:0;background:transparent;color:inherit}
+:where(#slipModal,#cloudModal,#deleteModal,#parsedQueueWrap,#rawOcrBox,#imagePreviewWrap,#scannerOverlay).hidden{display:none!important}
+#toast.opacity-0{opacity:0;pointer-events:none;position:fixed}
+#cloudDot.bg-emerald-500{background:#12a677}
+#cloudDot.bg-amber-400{background:#efa023}
+#cloudDot.bg-rose-500{background:#e7495e}
+#cloudDot.bg-slate-400{background:#94a3b8}
+#btnToggleFilters i[data-lucide]::before{content:'☰';font-style:normal}
+.add-mobile i[data-lucide]::before{content:'+';color:white;font:24px Inter,sans-serif}
+.hidden#plateQuickPills{display:none}
 </style>
-  <script src="./assets/assets-config.js"></script>
+
 </head>
 <body class="clean-light antialiased selection:bg-emerald-200/70 selection:text-emerald-950">
-  <!-- Full-bleed photographic sugarcane field background -->
-  <div class="cane-scene-bg" aria-hidden="true"></div>
-  <div class="cane-scene-overlay" aria-hidden="true"></div>
-
-  <div class="glass-workspace-shell">
-    <!-- Desktop Floating Left Pill Dock (reference-inspired) -->
-    <aside class="floating-pill-dock hidden md:flex" aria-label="เมนูหลัก">
-      <button data-tab="dashboard" class="nav-btn" aria-label="หน้าแรก">
-        <i data-lucide="layout-dashboard" class="h-5 w-5"></i>
-        <span class="nav-label">หน้าแรก</span>
-      </button>
-      <button data-tab="scan" class="nav-btn" aria-label="ลงบิล">
-        <i data-lucide="scan-line" class="h-5 w-5"></i>
-        <span class="nav-label">ลงบิลใหม่</span>
-      </button>
-      <button data-tab="ledger" class="nav-btn" aria-label="รายการบิล">
-        <i data-lucide="receipt-text" class="h-5 w-5"></i>
-        <span id="navBillCount" class="dock-badge tabular-nums">0</span>
-        <span class="nav-label">รายการบิล</span>
-      </button>
-      <button data-tab="fleet" class="nav-btn" aria-label="รถบรรทุก">
-        <i data-lucide="truck" class="h-5 w-5"></i>
-        <span class="nav-label">รถบรรทุก</span>
-      </button>
-    </aside>
-
-    <div class="glass-main-frame">
-
-  <!-- Top Header -->
-  <header class="sticky top-0 z-40 border-b border-emerald-950/10 bg-white/80 backdrop-blur-xl">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 pt-0 pb-1.5 sm:gap-3 sm:px-6 sm:py-2">
-      <div class="flex items-center gap-3">
-        <div class="icon-3d-wrap h-11 w-11 p-0.5">
-          <img src="./assets/images/icon-3d-cane.webp" data-asset="iconCane" alt="ไร่อ้อยเลิศชัย" class="icon-3d-img h-10 w-10" />
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base font-extrabold tracking-tight text-emerald-950 whitespace-nowrap sm:text-lg">ไร่อ้อยเลิศชัย</h1>
-            
-          </div>
-          <p class="hidden text-xs text-emerald-900/65 whitespace-nowrap lg:block">นายเลิศชัย ศรีสวัสดิ์โชคชัย</p>
-        </div>
-      </div>
-
-
-
-      <div class="flex items-center gap-2">
-        <button id="btnCloudSync" type="button" class="relative flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-xl sm:px-3 border border-emerald-950/15 bg-white text-emerald-700 shadow-sm transition hover:bg-emerald-50 active:scale-95" title="เชื่อมต่อ Google Sheets (GAS)" aria-label="เชื่อมต่อ Google Sheets">
-          <img src="./assets/images/icon-3d-cloud.webp" data-asset="iconCloud" alt="" class="icon-3d-img icon-3d-img-sm" />
-          <span id="cloudDot" class="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-slate-400"></span>
-          <span id="cloudLabel" class="hidden text-xs font-bold sm:inline">เชื่อมต่อ Sheet</span>
-        </button>
-        <button id="btnQuickAdd" data-newbill class="hidden md:flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 px-3 py-2 text-xs font-bold text-white shadow-lg shadow-amber-500/30 transition hover:brightness-105 active:scale-95 sm:px-3.5 sm:text-sm">
-          <i data-lucide="plus" class="h-4 w-4"></i>
-          <span class="hidden sm:inline">เพิ่มบิลใหม่</span>
-          <span class="sm:hidden">เพิ่มบิล</span>
-        </button>
-      </div>
+<header class="farm-header">
+ <div class="app-width topbar">
+  <div class="brand">
+   <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#095c47"/><circle cx="28" cy="12" r="4.4" fill="#ffda81"/><path fill="#c6ef99" d="M20 33Q19 19 8 12Q20 13 20 33M20 30Q14 14 20 6Q23 17 20 30"/><path fill="white" d="M21 34Q22 18 35 17Q25 22 21 34M17 33Q11 22 6 21Q16 20 17 33M24 34Q26 25 35 25L24 34"/></svg>
+   <div><h1>ไร่อ้อยเลิศชัย</h1><small>นายเลิศชัย ศรีสวัสดิ์โชคชัย</small></div>
+  </div>
+  <nav class="topnav" aria-label="เมนูหลัก">
+   <button data-tab="dashboard" class="nav-btn"><i data-lucide="layout-dashboard"></i>ภาพรวม</button>
+   <button data-tab="ledger" class="nav-btn"><i data-lucide="receipt-text"></i>รายการบิล<span id="navBillCount">0</span></button>
+   <button data-tab="fleet" class="nav-btn"><i data-lucide="truck"></i>รถบรรทุก</button>
+  </nav>
+  <div class="top-actions">
+   <button id="btnCloudSync" aria-label="สถานะและการตั้งค่า Google Sheets" title="เชื่อมต่อ Google Sheets"><span id="cloudDot" class="bg-slate-400"></span><span id="cloudLabel">เชื่อมต่อ Sheet</span><i data-lucide="chevron-down"></i></button>
+   <button id="btnQuickAdd" data-newbill><i data-lucide="plus"></i>ลงบิลใหม่</button>
+  </div>
+ </div>
+</header>
+<main class="app-width">
+ <section id="view-dashboard" class="view-panel">
+  <div class="dash-head">
+   <div><h2>ภาพรวมการเก็บเกี่ยว</h2><p id="dashFilterStatus" role="status"></p></div>
+   <div class="tools">
+    <div class="switcher" role="group" aria-label="ช่วงเวลา">
+     <button type="button" data-period="all">ทั้งหมด</button>
+     <button type="button" data-period="today">วันนี้</button>
+     <button type="button" data-period="week">7 วันล่าสุด</button>
+     <button type="button" data-period="month">เดือนนี้</button>
     </div>
-  </header>
-
-  <main class="mx-auto w-full max-w-7xl px-3 py-2.5 sm:px-6 sm:py-4">
-
-    <!-- ==================== VIEW 1: DASHBOARD ==================== -->
-    <section id="view-dashboard" class="view-panel space-y-4">
-      <div class="hero-shadow relative overflow-hidden rounded-3xl bg-emerald-950">
-        <img src="./assets/images/hero-banner.jpg" data-asset="heroBanner" alt="รถตัดอ้อยในไร่" class="absolute inset-0 h-full w-full object-cover" />
-        <div class="absolute inset-0 bg-emerald-950/80"></div>
-        <div class="relative z-10 space-y-4 p-5 text-white">
-          <div class="flex items-center justify-between gap-2">
-            <span id="heroScopeLabel" class="text-sm font-bold text-emerald-100">ยอดสะสมทั้งหมด</span>
-            <span id="heroFreshBadge" class="rounded-full border border-emerald-400/30 bg-emerald-500/25 px-3 py-1 text-xs font-bold text-emerald-100">อ้อยสด 100%</span>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div><div class="text-xs text-emerald-100/80">อ้อยสุทธิ (ตัน)</div><div id="heroTotalNet" class="text-[clamp(1.25rem,6vw,1.75rem)] font-extrabold tabular-nums sm:text-4xl">0.000</div></div>
-            <div class="text-right"><div class="text-xs text-emerald-100/80">รายได้ค่าตัด+บรรทุก</div><div id="heroEstRevenue" class="text-[clamp(1.25rem,6vw,1.75rem)] font-extrabold text-amber-300 tabular-nums sm:text-4xl">฿0</div></div>
-          </div>
-          <div class="grid grid-cols-3 gap-2 rounded-xl bg-black/25 p-3 text-center">
-            <div><div id="heroTrips" class="text-base font-bold tabular-nums">0</div><div class="text-xs text-emerald-100/80">จำนวนบิล</div></div>
-            <div class="border-x border-white/10"><div id="heroAvgPayload" class="text-base font-bold tabular-nums">0.000</div><div class="text-xs text-emerald-100/80">ตัน/เที่ยว</div></div>
-            <div><div id="heroAvgCutRate" class="text-base font-bold text-amber-300 tabular-nums">0</div><div class="text-xs text-emerald-100/80">บาท/ตัน</div></div>
-          </div>
-          <div id="heroFuel"></div>
-          <button data-newbill class="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 px-5 text-base font-extrabold text-white shadow-xl active:scale-[0.98]">
-            <i data-lucide="camera" class="h-5 w-5"></i><span>ลงบิลใหม่</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="space-y-2">
-        <div class="flex items-center gap-2">
-          <div class="no-scrollbar -mx-3.5 flex flex-1 gap-2 overflow-x-auto px-3.5 pb-1">
-            <button type="button" data-period="all" class="shrink-0 rounded-full border border-emerald-950/15 bg-white px-4 py-2.5 text-sm font-bold text-emerald-900">ทั้งหมด</button>
-            <button type="button" data-period="today" class="shrink-0 rounded-full border border-emerald-950/15 bg-white px-4 py-2.5 text-sm font-bold text-emerald-900">วันนี้</button>
-            <button type="button" data-period="week" class="shrink-0 rounded-full border border-emerald-950/15 bg-white px-4 py-2.5 text-sm font-bold text-emerald-900">7 วันล่าสุด</button>
-            <button type="button" data-period="month" class="shrink-0 rounded-full border border-emerald-950/15 bg-white px-4 py-2.5 text-sm font-bold text-emerald-900">เดือนนี้</button>
-          </div>
-          <button id="btnToggleFilters" type="button" aria-label="ตัวกรองเพิ่มเติม" class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-950/15 bg-white text-emerald-800">
-            <i data-lucide="sliders-horizontal" class="h-5 w-5"></i>
-            <span id="dashFilterCount" class="absolute -right-1 -top-1 hidden h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1 text-[11px] font-bold text-white">0</span>
-          </button>
-        </div>
-        <p id="dashFilterStatus" class="text-xs font-semibold text-emerald-900/70">แสดงทั้งหมด</p>
-        <div id="dashFilterPanel" class="depth-card hidden space-y-3 rounded-2xl p-4">
+    <button id="btnToggleFilters" aria-expanded="false" aria-controls="dashFilterPanel" aria-label="ตัวกรองเพิ่มเติม"><i data-lucide="sliders-horizontal"></i><span>ตัวกรอง</span><b id="dashFilterCount" class="hidden"></b></button>
+   </div>
+  </div>
+          <div id="dashFilterPanel" class="depth-card hidden space-y-3 rounded-2xl p-4">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <div><label class="block text-sm font-semibold text-emerald-950/85 mb-1">ผู้ว่าจ้าง</label><select id="dashFilterOwner" class="w-full rounded-xl border border-emerald-950/15 bg-white px-3.5 py-3 text-base text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"><option value="ALL">ผู้ว่าจ้างทั้งหมด</option></select></div>
             <div><label class="block text-sm font-semibold text-emerald-950/85 mb-1">แปลง</label><select id="dashFilterPlot" class="w-full rounded-xl border border-emerald-950/15 bg-white px-3.5 py-3 text-base text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"><option value="ALL">ทุกแปลง</option></select></div>
@@ -1063,30 +428,57 @@
           </div>
           <button id="btnDashClearFilter" type="button" class="flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-sm font-bold text-emerald-700 hover:bg-emerald-50"><i data-lucide="rotate-ccw" class="h-4 w-4"></i><span>ล้างตัวกรอง</span></button>
         </div>
-      </div>
+  <div class="dash-grid">
+   <article class="yield-panel">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 270" class="harvest-art" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+ <defs>
+  <radialGradient id="dawn" cx="78%" cy="50%" r="65%">
+   <stop stop-color="#a5be68"/><stop offset=".37" stop-color="#428467"/><stop offset=".83" stop-color="#105244"/><stop offset="1" stop-color="#084639"/>
+  </radialGradient>
+  <linearGradient id="west"><stop stop-color="#073f35"/><stop offset=".29" stop-color="#073f35" stop-opacity=".98"/><stop offset=".52" stop-color="#073f35" stop-opacity=".85"/><stop offset=".77" stop-color="#073f35" stop-opacity="0"/></linearGradient>
+  <linearGradient id="slope" x1="0%" y1="0%" x2="5%" y2="100%"><stop stop-color="#a5b957"/><stop offset=".5" stop-color="#508455"/><stop offset="1" stop-color="#186049"/></linearGradient>
+  <linearGradient id="sol" x2="0" y2="1"><stop stop-color="#fff1ab"/><stop offset="1" stop-color="#fac363"/></linearGradient>
+  <g id="stalk">
+   <path d="M0 5Q-4 -53 3 -124" fill="none" stroke="currentColor" stroke-width="4"/>
+   <path fill="currentColor" d="M1 -105Q-22 -171 -60 -161Q-25 -159 1 -95M2 -107Q20 -165 49 -172Q21 -169 1 -123M2 -109Q-6 -186 11 -202Q-10 -189 2 -105M1 -108Q-7 -150 -32 -194Q-12 -180 1 -116M1 -119Q30 -145 56 -119Q32 -133 1 -105M0 -79Q-35 -130 -57 -111Q-26 -115 0 -69M-1 -62Q20 -114 48 -96Q16 -99 -1 -53M0 -42Q-13 -88 -49 -82Q-17 -93 0 -46"/>
+  </g>
+ </defs>
+ <rect width="600" height="270" fill="url(#dawn)"/>
+ <g fill="none" stroke="#fcf1b2" stroke-width=".65" opacity=".18">
+  <circle cx="469" cy="107" r="51"/><circle cx="469" cy="107" r="62"/><circle cx="469" cy="107" r="79"/><circle cx="469" cy="107" r="101"/><circle cx="469" cy="107" r="127"/><circle cx="469" cy="107" r="157"/>
+ </g>
+ <circle cx="469" cy="107" r="35" fill="url(#sol)"/>
+ <g stroke="#ecf3c7" fill="none" stroke-linecap="round" opacity=".85" stroke-width="1.5"><path d="M385 58q6 -2 10 4q1 -7 8 -9M419 40q5 -1 8 4q1 -5 6 -6M365 81q4 0 7 3q2 -5 7 -5"/></g>
+ <path fill="#719462" d="M192 117L291 99L329 113L352 109L375 122L407 117L420 125L469 113L492 109L508 94L519 92L537 76L581 91L600 96V270H192Z"/>
+ <path fill="#478466" d="M180 121Q245 87 344 141T510 126T600 112V270H180Z"/>
+ <path fill="#28634f" d="M180 104Q250 102 318 133T476 142Q551 113 600 121V270H180Z"/>
+ <path fill="#719959" d="M224 188Q367 133 457 150T600 136V270H224Z"/>
+ <path fill="url(#slope)" d="M150 176Q367 120 600 187V270H150Z"/>
+ <g fill="#245f41">
+  <path d="M384 153Q310 155 230 197L180 190Q274 155 384 153M394 153Q295 162 206 254L142 255Q269 164 394 153M403 153Q314 170 261 270H211Q298 166 403 153M411 153Q331 179 344 270H292Q330 169 411 153M418 153Q363 183 448 270H389Q345 178 418 153M426 153Q387 181 595 260L542 270Q372 181 426 153M434 153Q436 177 600 201V223Q423 178 434 153M441 153Q465 165 600 181V191Q472 171 441 153"/>
+ </g>
+ <path fill="#0d513e" d="M0 176Q131 131 288 183Q393 235 494 207Q559 190 600 157V270H0Z"/>
+ <g color="#256440"><use href="#stalk" transform="translate(593 192) rotate(-22) scale(.76)"/><use href="#stalk" transform="translate(536 205) rotate(-22) scale(.37)"/></g>
+ <g color="#114b36"><use href="#stalk" transform="translate(531 231) rotate(-14) scale(.56)"/><use href="#stalk" transform="translate(571 228) rotate(6) scale(1.1)"/><use href="#stalk" transform="translate(494 245) rotate(-26) scale(.45)"/></g>
+ <g color="#093e32"><use href="#stalk" transform="translate(560 256) rotate(-17) scale(.82)"/><use href="#stalk" transform="translate(594 238) rotate(4) scale(.82)"/><use href="#stalk" transform="translate(477 258) rotate(-24) scale(.48)"/></g>
+ <path fill="#093e32" d="M0 216Q182 192 342 224Q503 256 600 176V270H0Z"/>
+ <rect width="600" height="270" fill="url(#west)"/>
+</svg>
 
-      <!-- Annual Harvest Goal Tracker Card -->
-      <div id="annualGoalCard" class="depth-card rounded-3xl p-4 sm:p-5 space-y-3.5">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex min-w-0 items-center gap-2.5">
-            <div class="icon-3d-wrap h-10 w-10 shrink-0 p-0.5">
-              <img src="./assets/images/icon-3d-cane.webp" data-asset="iconCane" alt="" class="icon-3d-img h-9 w-9" />
-            </div>
-            <div class="min-w-0">
-              <h3 id="goalCardTitle" class="text-base font-bold text-emerald-950 truncate">เป้าหมายการตัดอ้อยสะสม</h3>
-              <p id="goalCardSub" class="text-xs text-slate-500">ยอดอ้อยสุทธิสะสม · เป้า 10,000 ตัน</p>
-            </div>
-          </div>
-          <div class="flex shrink-0 items-center gap-1.5">
-            <button id="btnEditGoal" type="button" class="inline-flex h-8 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 hover:text-emerald-700">
-              <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
-              <span>แก้ไข</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Inline Goal Editor -->
-        <div id="goalEditRow" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3">
+    <div class="yield-content">
+      <div class="yield-title"><i data-lucide="wheat"></i>อ้อยสุทธิ<span id="heroScopeLabel"></span></div>
+      <div class="yield-value"><strong id="heroTotalNet">0.000</strong> ตัน</div>
+      <div class="income">รายได้ค่าตัด <b id="heroEstRevenue">฿0</b></div>
+    </div>
+    <div class="yield-bottom">
+     <div><span>จำนวนเที่ยว</span><strong id="heroTrips">0</strong></div>
+     <div><span>ตันต่อเที่ยว</span><strong id="heroAvgPayload">0.000</strong></div>
+     <div><span>ค่าตัดเฉลี่ย</span><strong id="heroAvgCutRate">0</strong> <small>฿/ตัน</small></div>
+    </div>
+   </article>
+   <article id="annualGoalCard" class="tile">
+    <div class="tile-head"><h3 id="goalCardTitle"><i data-lucide="target"></i>เป้าหมายสะสม</h3><button id="btnEditGoal" class="soft-action"><i data-lucide="pencil"></i>แก้เป้า</button></div>
+            <div id="goalEditRow" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3">
           <label for="goalInputTons" class="block text-xs font-bold text-emerald-900 mb-1.5">กำหนดเป้าหมายน้ำหนักอ้อยสะสม (ตัน) — ไม่ต้องกำหนดวันสิ้นสุด</label>
           <div class="flex items-center gap-2">
             <input id="goalInputTons" type="number" min="1" step="0.001" inputmode="decimal" value="10000"
@@ -1096,76 +488,50 @@
           </div>
         </div>
 
-        <div id="goalPanel" class="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 rounded-2xl border border-emerald-100 bg-emerald-50/40 p-4">
-          <div id="goalChart" class="w-full max-w-[200px]"></div>
-          <dl id="goalMetrics" class="w-full max-w-xs space-y-3 text-sm tabular-nums" style="flex:1 1 210px">
-            <div class="flex flex-wrap items-center justify-between gap-1">
-              <dt class="flex items-center gap-2 text-slate-600"><span class="h-3 w-3 rounded-full bg-emerald-600"></span>ตัดได้แล้ว</dt>
-              <dd id="goalCurrentTons" class="font-extrabold text-emerald-700"></dd>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-1">
-              <dt class="flex items-center gap-2 text-slate-600"><span id="goalDot" class="h-3 w-3 rounded-full"></span><span id="goalRemainingLabel"></span></dt>
-              <dd id="goalRemainingTons" class="font-bold text-slate-700"></dd>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-1 border-t border-emerald-100 pt-3 font-bold text-emerald-950">
-              <dt>เป้าหมาย</dt><dd id="goalTargetTons"></dd>
-            </div>
-          </dl>
-        </div>
 
-        <!-- Helpful Pacing Footer -->
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-0.5">
-          <span id="goalAvgPerDay" class="font-medium">สะสม <strong class="text-slate-700 tabular-nums">0</strong> เที่ยว</span>
-          <span id="goalTripsEst" class="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-0.5 font-semibold text-amber-700 border border-amber-200/70 tabular-nums">อีก ~500 เที่ยว</span>
-        </div>
-      </div>
-
-      <div id="groupCard" class="depth-card rounded-3xl p-4 sm:p-6">
-        <div class="mb-3 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <div class="icon-3d-wrap h-10 w-10 p-1"><img src="./assets/images/icon-3d-bill.webp" data-asset="iconBill" alt="" class="icon-3d-img h-8 w-8" /></div>
-            <h3 class="text-base font-bold text-emerald-950">รวมกี่ตันแล้ว</h3>
-          </div>
-          <div class="flex rounded-xl bg-slate-100 p-1">
-            <button type="button" data-group="plot" class="min-h-[40px] rounded-lg px-4 text-sm font-bold">แปลง</button>
-            <button type="button" data-group="plate" class="min-h-[40px] rounded-lg px-4 text-sm font-bold">รถบรรทุก</button>
-          </div>
-        </div>
-        <div id="groupSummary" class="space-y-2"></div>
-        <p class="mt-3 text-xs text-slate-500">แตะรายการเพื่อดูบิลทั้งหมดของแปลง/รถคันนั้น</p>
-      </div>
-
-      <div id="truckCard" class="glass-card-warm rounded-3xl p-4 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-3">
-            <div class="icon-3d-wrap h-12 w-12 shrink-0 p-1">
-              <img src="./assets/images/icon-3d-truck.webp" data-asset="iconTruck" alt="รถบรรทุกอ้อย" class="icon-3d-img h-10 w-10" />
-            </div>
-            <div>
-              <h3 class="text-base font-bold text-white">น้ำหนักอ้อยสุทธิแยกตามรถ (ตัน)</h3>
-              <p class="mt-0.5 text-xs text-white/60">เรียงตามน้ำหนักจากมากไปน้อย</p>
-            </div>
-          </div>
-          <span id="truckWeightTotalBadge" class="inline-flex items-center rounded-full bg-emerald-500/20 px-3.5 py-1.5 text-xs font-bold text-emerald-200 border border-emerald-300/30 tabular-nums">รวม 0.0 ตัน</span>
-        </div>
-        <div id="mobileTruckChart" role="list" aria-label="น้ำหนักสุทธิและสัดส่วนแยกตามรถ"></div>
-        <div id="truckCanvasWrap" class="relative mt-5"><canvas id="truckWeightChart"></canvas></div>
-      </div>
-
-      <div class="depth-card rounded-3xl p-4 sm:p-6">
-        <div class="mb-3 flex items-center justify-between gap-2">
-          <div><h3 class="text-base font-bold text-emerald-950">บิลล่าสุด</h3><p class="text-xs text-emerald-900/65" id="recentSubtitle">แตะไอคอนเอกสารเพื่อดูใบชั่ง</p></div>
-          <button data-goto="ledger" class="flex min-h-[44px] items-center gap-1 px-2 text-sm font-bold text-emerald-700"><span>ดูทั้งหมด</span><i data-lucide="chevron-right" class="h-4 w-4"></i></button>
-        </div>
-        <div id="recentBillsContainer" class="grid gap-3 md:grid-cols-2"></div>
-      </div>
-    </section>
+    <div id="goalPanel">
+     <div id="goalChart"></div>
+     <dl id="goalMetrics">
+      <div><dt><i></i>ตัดแล้ว</dt><dd id="goalCurrentTons"></dd></div>
+      <div><dt><i id="goalDot"></i><span id="goalRemainingLabel"></span></dt><dd id="goalRemainingTons"></dd></div>
+      <div><dt>เป้าหมาย</dt><dd id="goalTargetTons"></dd></div>
+     </dl>
+    </div>
+    <div class="goal-foot"><span id="goalCardSub"></span><span id="goalTripsEst"></span></div>
+   </article>
+   <article class="tile gauge-card">
+    <div class="tile-head"><h3><i data-lucide="leaf"></i>สัดส่วนอ้อยสด</h3><strong id="heroFreshBadge"></strong></div>
+    <div id="freshMeter"></div>
+    <div id="freshStats" class="gauge-info"></div>
+   </article>
+   <article class="tile gauge-card fuel">
+    <div class="tile-head"><h3><i data-lucide="fuel"></i>การบันทึกน้ำมัน</h3><strong id="fuelPct"></strong></div>
+    <div id="fuelMeter"></div>
+    <div id="heroFuel" class="gauge-info"></div>
+   </article>
+   <article id="groupCard" class="tile">
+    <div class="tile-head"><h3><i data-lucide="layers"></i>น้ำหนักและค่าตัด</h3>
+     <div class="switcher small"><button data-group="plot">แปลง</button><button data-group="plate">รถ</button></div>
+    </div>
+    <div id="groupSummary" class="ranking"></div>
+   </article>
+   <article id="truckCard" class="tile">
+    <div class="tile-head"><h3><i data-lucide="truck"></i>สัดส่วนขนส่ง</h3><span id="truckWeightTotalBadge"></span></div>
+    <div id="mobileTruckChart" class="ranking" role="list" aria-label="น้ำหนักสุทธิแยกตามรถ"></div>
+   </article>
+  </div>
+  <article id="latest" class="tile">
+   <div class="tile-head"><div><h3><i data-lucide="receipt-text"></i>บิลล่าสุด</h3><p id="recentSubtitle"></p></div>
+   <button type="button" data-goto="ledger" class="soft-action">ดูทั้งหมด<i data-lucide="arrow-up-right"></i></button></div>
+   <div id="recentBillsContainer"></div>
+  </article>
+ </section>
 
     <!-- ==================== VIEW 2: SCAN BILL (IMAGE -> DATA) ==================== -->
     <section id="view-scan" class="view-panel hidden space-y-4">
       <div class="flex items-center gap-3.5">
         <div class="icon-3d-wrap h-14 w-14 p-1.5">
-          <img src="./assets/images/icon-3d-scan.webp" data-asset="iconScan" alt="สแกนบิล" class="icon-3d-img h-11 w-11" />
+          <i data-lucide="scan-line"></i>
         </div>
         <div>
           <h2 class="text-xl font-extrabold text-emerald-950">ลงบิลใหม่</h2>
@@ -1184,6 +550,7 @@
                 บิลคู่ (2 ใบ บน–ล่าง)
               </button>
             </div>
+          <p class="text-xs leading-relaxed text-emerald-900/80">โหมดบิลคู่จะรวมทะเบียนคู่ของบิวหรือเล่ในรูปเดียวกันเป็น 1 เที่ยว ตรวจยอดหรือแยกใบได้ก่อนบันทึก</p>
           <label id="dropZone" for="billImageInput" class="group relative flex min-h-[170px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-emerald-600/35 bg-emerald-50/50 p-4 text-center transition hover:border-emerald-500 hover:bg-emerald-50">
               <input id="billImageInput" type="file" accept="image/*" class="hidden" />
 
@@ -1226,6 +593,7 @@
           <div id="parsedQueueWrap" class="hidden rounded-2xl border border-amber-200 bg-amber-50/80 p-3">
               <div class="text-xs font-bold text-amber-900 mb-2">พบรายการบิลที่พร้อมบันทึก (<span id="queueCount">0</span> ใบ)</div>
               <div id="parsedQueueButtons" class="flex flex-wrap gap-2"></div>
+              <button type="button" id="btnMergePair" hidden class="mt-2 rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-bold text-amber-900">ตรวจและรวม 2 ใบ</button>
             </div>
           <button id="btnLoadSampleOCR" type="button" class="w-full py-2 text-center text-xs font-semibold text-slate-500 underline">ลองดูตัวอย่างบิลคู่ (#1017 และ #1018)</button>
         </div>
@@ -1236,8 +604,15 @@
             <span id="weightCheckBadge" class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600"><i data-lucide="info" class="h-3.5 w-3.5"></i>รอตรวจสอบน้ำหนัก</span>
           </div>
 
+          <div id="mergePanel" hidden aria-live="polite" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-emerald-950">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <strong id="mergedName" class="text-sm"></strong>
+              <button id="btnSplitPair" type="button" class="rounded-lg bg-white border border-emerald-300 px-3 py-2 text-xs font-bold text-emerald-800">แยกตรวจ 2 ใบ</button>
+            </div>
+            <div id="mergedLines" class="mt-1 whitespace-pre-line text-xs leading-relaxed tabular-nums"></div>
+          </div>
           <div class="grid grid-cols-2 gap-3">
-            <div><label class="block text-sm font-semibold text-emerald-950/85 mb-1">เลขที่บิล *</label><input id="f_billNo" required inputmode="numeric" placeholder="เช่น 1017" class="w-full rounded-xl border border-emerald-950/15 bg-white px-3.5 py-3 text-base text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 font-bold tabular-nums" /></div>
+            <div><label class="block text-sm font-semibold text-emerald-950/85 mb-1">เลขที่บิล *</label><input id="f_billNo" required placeholder="เช่น 1017" class="w-full rounded-xl border border-emerald-950/15 bg-white px-3.5 py-3 text-base text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 font-bold tabular-nums" /></div>
             <div><label class="block text-sm font-semibold text-emerald-950/85 mb-1">วันที่ลงอ้อย *</label><input id="f_date" type="date" required class="w-full rounded-xl border border-emerald-950/15 bg-white px-3.5 py-3 text-base text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 tabular-nums" /></div>
           </div>
 
@@ -1245,6 +620,7 @@
             <label class="block text-sm font-semibold text-emerald-950/85 mb-1">ทะเบียนรถ *</label>
             <input id="f_plate" list="plateSuggestions" required placeholder="เช่น 85-0675" class="w-full rounded-xl border border-emerald-950/15 bg-white px-3.5 py-3 text-base text-emerald-950 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 font-bold" />
             <datalist id="plateSuggestions"></datalist>
+            <div id="plateHint" aria-live="polite" class="mt-1 text-sm font-bold text-emerald-700"></div>
             <div id="plateQuickPills" class="mt-2 flex flex-wrap gap-2"></div>
           </div>
 
@@ -1365,47 +741,21 @@
 
     <!-- ==================== VIEW 4: FLEET & TURNAROUND ==================== -->
     <section id="view-fleet" class="view-panel hidden space-y-6">
-      <!-- Showcase Truck Card -->
-      <div class="hero-shadow relative overflow-hidden rounded-3xl bg-slate-900">
-        <img
-          src="./assets/images/fleet-banner.jpg" data-asset="fleetBanner"
-          alt="รถบรรทุกอ้อย 10 ล้อทันสมัย"
-          class="absolute inset-0 h-full w-full object-cover object-center"
-        />
-        <div class="absolute inset-0" style="background: linear-gradient(90deg, rgba(11,31,20,0.92) 0%, rgba(11,31,20,0.68) 60%, rgba(11,31,20,0.18) 100%);"></div>
-        <img src="./assets/images/icon-3d-truck.webp" data-asset="iconTruck" alt="รถบรรทุกอ้อย 3D" class="fleet-hero-3d-truck" />
-        <div class="relative z-10 max-w-xl p-5 sm:p-10 text-white space-y-3">
-          <span class="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-amber-200">
-            <i data-lucide="gauge" class="h-3.5 w-3.5"></i>
-            สรุปประสิทธิภาพรถบรรทุก & รอบคิวชั่ง
-          </span>
-          <h2 class="text-2xl font-extrabold sm:text-3xl">ติดตามรถขนส่งทุกคันในไร่</h2>
-          <p class="hidden text-sm text-emerald-50/90 sm:block">
-            วิเคราะห์น้ำหนักบรรทุกเฉลี่ยต่อเที่ยว จำนวนรอบที่ส่งเข้าโรงงาน และระยะเวลาที่รถรอชั่งเข้า–ชั่งออกที่ลานอ้อย
-          </p>
-        </div>
+      <div class="fleet-heading">
+        <span class="icon-3d-wrap h-12 w-12"><i data-lucide="truck"></i></span>
+        <div><h2>รถบรรทุก</h2><p>น้ำหนักสุทธิ จำนวนเที่ยว และเวลาคิวเฉลี่ยของรถแต่ละกลุ่ม</p></div>
       </div>
-
       <div id="fleetCardsGrid" class="grid gap-5 md:grid-cols-2 lg:grid-cols-3"></div>
     </section>
 
   </main>
-    </div><!-- /.glass-main-frame -->
-  </div><!-- /.glass-workspace-shell -->
-
-  <!-- Mobile Bottom Navigation -->
-  <nav class="mobile-bottom-nav md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-emerald-950/10 bg-white/95 px-2 pt-1.5 backdrop-blur-xl shadow-[0_-8px_24px_-8px_rgba(11,36,22,0.18)]">
-    <div class="grid grid-cols-5 items-end gap-1">
-      <button data-tab="dashboard" class="nav-btn-m flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-bold text-emerald-950/65"><i data-lucide="home" class="h-6 w-6"></i><span>หน้าแรก</span></button>
-      <button data-tab="ledger" class="nav-btn-m flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-bold text-emerald-950/65"><i data-lucide="receipt-text" class="h-6 w-6"></i><span>รายการบิล</span></button>
-      <button data-newbill aria-label="ลงบิลใหม่" class="flex flex-col items-center gap-0.5 text-xs font-extrabold text-amber-700">
-        <span class="-mt-7 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-lg ring-4 ring-white"><i data-lucide="plus" class="h-7 w-7"></i></span><span>ลงบิล</span>
-      </button>
-      <button data-tab="fleet" class="nav-btn-m flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-bold text-emerald-950/65"><i data-lucide="truck" class="h-6 w-6"></i><span>รถบรรทุก</span></button>
-      <button id="btnCloudSyncNav" type="button" class="nav-btn-m flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-bold text-emerald-950/65"><i data-lucide="cloud" class="h-6 w-6"></i><span>ซิงก์</span></button>
-    </div>
-  </nav>
-
+<nav class="mobile-bottom-nav" aria-label="เมนูหลัก">
+ <button data-tab="dashboard" class="nav-btn-m"><i data-lucide="layout-dashboard"></i>ภาพรวม</button>
+ <button data-tab="ledger" class="nav-btn-m"><i data-lucide="receipt-text"></i>รายการบิล</button>
+ <button data-newbill class="add-mobile"><span><i data-lucide="plus"></i></span>ลงบิล</button>
+ <button data-tab="fleet" class="nav-btn-m"><i data-lucide="truck"></i>รถบรรทุก</button>
+ <button id="btnCloudSyncNav"><i data-lucide="cloud"></i>ซิงก์</button>
+</nav>
   <!-- Digital Bill Replica Modal (แบบ อ.๑) -->
   <div id="slipModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
     <div class="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-slate-100 p-4 shadow-2xl sm:p-6">
@@ -1439,7 +789,7 @@
       <div class="flex items-start justify-between gap-2">
         <div class="flex items-center gap-3">
           <div class="icon-3d-wrap h-12 w-12 shrink-0 p-1">
-            <img src="./assets/images/icon-3d-cloud.webp" data-asset="iconCloud" alt="Cloud Sync" class="icon-3d-img h-10 w-10" />
+            <i data-lucide="cloud"></i>
           </div>
           <div>
             <h3 class="text-base font-extrabold text-emerald-950">เชื่อมต่อ Google Sheets (GAS)</h3>
@@ -1558,17 +908,139 @@
     const RATES_KEY = 'raioi_pro_rates_v3';
     const GAS_URL_KEY = 'raioi_pro_gas_url_v1';
 
-    // ชื่อคนขับ/ชื่อเรียกรถ (แก้ตรงนี้ได้เลย: 'ทะเบียน': 'ชื่อ')
+    // แยกทะเบียนจริงออกจากชื่อที่ใช้สรุปยอด
     const PLATE_NAMES = {
-      '85-0675': 'เล่1',
-      '85-4797': 'เล่2',
-      '85-5008': 'บิว1',
-      '85-5010': 'บิว2',
-      '85-2456': 'โพธิ์'
+      '85-5008': 'บิว', '85-5010': 'บิว',
+      '85-0675': 'เล่', '85-4797': 'เล่',
+      '80-2120': 'ทิว', '85-2456': 'โพธิ์'
     };
-    const PLATE_NAME_BY_DIGITS = Object.fromEntries(Object.entries(PLATE_NAMES).map(([k, v]) => [k.replace(/\D/g, ''), v]));
-    function plateName(plate) { return PLATE_NAME_BY_DIGITS[String(plate || '').replace(/\D/g, '')] || ''; }
-    function plateLabel(plate) { return plateName(plate) || String(plate || ''); }
+    const OCR_PLATE_FIXES = new Map([['87-5008','85-5008'], ['87-5010','85-5010'], ['57-5010','85-5010']]);
+    function singlePlate(value) {
+      const s = normalizeOcrText(value).trim();
+      const m = s.match(/^(\d{2})[\s._:\-‐‑]*(\d{4})$/);
+      if (!m) return s;
+      const plate = m[1] + '-' + m[2];
+      return OCR_PLATE_FIXES.get(plate) || plate;
+    }
+    function plateParts(value) {
+      return String(value || '').split(/\s*[/+]\s*/).map(singlePlate).filter(Boolean);
+    }
+    function canonicalPlate(value) {
+      return plateParts(value).join(' / ');
+    }
+    function plateName(value) {
+      const parts = plateParts(value);
+      const name = Object.hasOwn(PLATE_NAMES, parts[0]) ? PLATE_NAMES[parts[0]] : '';
+      return name && parts.every(p => PLATE_NAMES[p] === name) ? name : '';
+    }
+    function plateLabel(value) { return plateName(value) || canonicalPlate(value); }
+    function knownPlates() {
+      const history = state.bills.flatMap(b => plateParts(b.plate));
+      return [...new Set([...Object.keys(PLATE_NAMES), ...history])];
+    }
+
+    // Keep each source number searchable and reserved on the same date.
+    function sourceNumbers(b) {
+      return normalizeOcrText(b.billNo).split('+').map(s => s.trim().replace(/^0+(?=\d+$)/, ''));
+    }
+    function billSortNumber(b) { return Math.max(0, ...sourceNumbers(b).map(n => Number(n) || 0)); }
+    function sourceKeys(b) {
+      return sourceNumbers(b).map(n => JSON.stringify([String(b.date || '').trim(), n]));
+    }
+    function duplicateSource(b, editingId = null) {
+      const keys = new Set(sourceKeys(b));
+      return state.bills.some(other => (editingId == null || other.id !== editingId) &&
+        sourceKeys(other).some(k => keys.has(k)));
+    }
+    function pairIssue(parts) {
+      if (parts.length !== 2) return 'ต้องมีใบชั่ง 2 ใบจากรูปเดียวกัน';
+      const [a, b] = parts;
+      const plates = parts.map(p => canonicalPlate(p.plate));
+      const name = plateName(plates[0]);
+      if (!['บิว','เล่'].includes(name) || name !== plateName(plates[1]) ||
+          plates[0] === plates[1] || plates.some(p => !Object.hasOwn(PLATE_NAMES, p)))
+        return 'รวมได้เฉพาะทะเบียนคู่ของบิวหรือเล่';
+      if (!a.date || !b.date || a.date !== b.date) return 'ตรวจวันที่ของทั้งสองใบให้ตรงกัน';
+      if (parts.some(p => !p.billNo || sourceNumbers(p).length !== 1) ||
+          sourceNumbers(a)[0] === sourceNumbers(b)[0]) return 'ตรวจเลขบิลทั้งสองใบ ต้องมีเลขต่างกัน';
+      const clean = v => String(v ?? '').replace(/\s/g,'');
+      for (const [k, title] of Object.entries({farmerId:'ทะเบียนชาวไร่', owner:'ผู้ว่าจ้าง', factory:'โรงงาน', caneType:'ประเภทอ้อย', plotName:'แปลง', distanceKm:'ระยะทาง'})) {
+        if (clean(a[k]) && clean(b[k]) && clean(a[k]) !== clean(b[k])) return title + 'ต่างกัน กรุณาตรวจทั้งสองใบ';
+      }
+      if (getBillCutRate(a) !== getBillCutRate(b) || getBillHaulRate(a) !== getBillHaulRate(b))
+        return 'อัตราค่าตัดหรือค่าขนต่างกัน';
+      if (parts.some(p => ![p.grossWeight,p.tareWeight,p.netWeight].every(v => Number(v) > 0)
+          || Math.abs(p.grossWeight - p.tareWeight - p.netWeight) > 0.002))
+        return 'ตรวจน้ำหนักแต่ละใบก่อนรวม';
+      return '';
+    }
+    function combinePair(parts) {
+      const [a,b] = parts;
+      const joined = (k,sep = ' / ') => parts.map(p => String(p[k] ?? '').trim()).filter(Boolean).join(sep);
+      const sum = k => (Math.round(Number(a[k])*1000) + Math.round(Number(b[k])*1000))/1000;
+      const out = {
+        billNo: joined('billNo', ' + '), date: a.date, plate: canonicalPlate(joined('plate')),
+        weighInNo: joined('weighInNo'), sampleNo: joined('sampleNo'), qrCode: joined('qrCode'),
+        grossWeight: sum('grossWeight'), tareWeight: sum('tareWeight'), netWeight: sum('netWeight'),
+        timeIn: [a.timeIn,b.timeIn].filter(Boolean).sort()[0] || '',
+        timeOut: [a.timeOut,b.timeOut].filter(Boolean).sort().pop() || '',
+        cutFeePerTon: getBillCutRate(a), haulFeePerTon: getBillHaulRate(a)
+      };
+      for (const k of ['owner','farmerId','factory','plotName','distanceKm','caneType','caneCode'])
+        out[k] = a[k] === '' || a[k] == null ? b[k] : a[k];
+      if (parts.some(p => p.fuelLiters != null && p.fuelLiters !== ''))
+        out.fuelLiters = Number(parts.reduce((s,p) => s + (Number(p.fuelLiters) || 0), 0).toFixed(3));
+      return out;
+    }
+    function renderPlateHint() {
+      const field = document.getElementById('f_plate');
+      const name = plateName(field.value);
+      document.getElementById('plateQuickPills').hidden = plateParts(field.value).length > 1;
+      document.getElementById('plateHint').textContent = name ? name + ' • ' + canonicalPlate(field.value) : '';
+    }
+    function presentScan(parts, autoMerge = true) {
+      const pair = parts.length === 2;
+      const issue = pair ? pairIssue(parts) : '';
+      const merged = pair && autoMerge && !issue;
+      state.mergeSources = merged ? structuredClone(parts) : null;
+      state.parsedQueue = pair && !merged ? parts : [];
+      state.activeQueueIdx = state.parsedQueue.length ? 0 : -1;
+      renderQueueButtons();
+      const data = merged ? combinePair(parts) : parts[0];
+      fillForm(data);
+      if (merged) {
+        showToast('รวมบิล' + plateName(data.plate) + ' เป็น 1 เที่ยว • สุทธิ ' + fmtTon(data.netWeight) + ' ตัน');
+      } else if (pair) {
+        showToast(issue || 'แยกเป็น 2 ใบแล้ว เลือกแต่ละใบเพื่อตรวจแก้');
+      }
+      return merged;
+    }
+    function renderMergePanel() {
+      const parts = state.mergeSources;
+      const box = document.getElementById('mergePanel');
+      box.hidden = !parts;
+      // แก้เลขบิล/ทะเบียนของแต่ละใบผ่านปุ่มแยกตรวจก่อนบันทึก
+      for (const id of ['f_billNo', 'f_plate']) document.getElementById(id).readOnly = !!parts;
+      document.getElementById('btnMergePair').hidden = state.parsedQueue.length !== 2;
+      if (!state.editingId) document.getElementById('submitBtnLabel').textContent = parts ? 'บันทึกบิลรวม' : 'บันทึกบิล';
+      if (!parts) return;
+      document.getElementById('mergedName').textContent = plateName(parts[0].plate) + ' • รวม 2 ใบเป็น 1 เที่ยว';
+      document.getElementById('mergedLines').textContent = parts.map(p =>
+        '#' + p.billNo + '  •  ' + p.plate + '  •  สุทธิ ' + fmtTon(p.netWeight) + ' ตัน').join('\n');
+    }
+    function invalidPairFields(record) {
+      const numbers = sourceNumbers(record);
+      const plates = plateParts(record.plate);
+      const prior = state.editingId && state.bills.find(b => b.id === state.editingId);
+      const wasPair = prior && sourceNumbers(prior).length === 2;
+      if (!wasPair && !state.mergeSources && numbers.length === 1 && plates.length <= 1) return false;
+      if (numbers.length !== 2 || numbers.some(n => !n) || numbers[0] === numbers[1] ||
+          plates.length !== 2 || plates[0] === plates[1] || !['บิว','เล่'].includes(plateName(record.plate))) {
+        showToast('บิลรวมต้องมีเลขบิลต่างกัน 2 เลข คั่นด้วย + และทะเบียนคู่ของคนเดียวกัน');
+        return true;
+      }
+      return false;
+    }
 
     let state = {
       bills: [],
@@ -1579,10 +1051,10 @@
       editingRateId: null,
       deletingId: null,
       rotation: 0,
+      mergeSources: null,
       parsedQueue: [],
       activeQueueIdx: -1,
       ocrMode: 'single',
-      chartInstance: null,
       uploadedImageSrc: null,
       gasUrl: ''
     };
@@ -1728,6 +1200,8 @@
       if (target) target.classList.remove('hidden');
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) btn.setAttribute('aria-current','page');
+        else btn.removeAttribute('aria-current');
         if (btn.dataset.tab === tabId) {
           btn.classList.add('nav-btn-active');
           btn.classList.remove('text-emerald-950/75');
@@ -1738,6 +1212,8 @@
       });
 
       document.querySelectorAll('.nav-btn-m').forEach(btn => {
+        if (btn.dataset.tab === tabId) btn.setAttribute('aria-current','page');
+        else btn.removeAttribute('aria-current');
         if (btn.dataset.tab === tabId) {
           btn.classList.add('text-emerald-700', 'bg-emerald-50');
           btn.classList.remove('text-emerald-950/65');
@@ -1757,7 +1233,7 @@
         renderFleet();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      lucide.createIcons();
+      window.lucide?.createIcons();
     }
 
     // ==================== DASHBOARD FILTER HELPERS ====================
@@ -1815,7 +1291,7 @@
 
       document.querySelectorAll('[data-period]').forEach(c => {
         const on = c.dataset.period === hit;
-        c.className = 'shrink-0 rounded-full border px-4 py-2.5 text-sm font-bold ' + (on ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-emerald-950/15 bg-white text-emerald-900');
+        c.setAttribute('aria-pressed',String(on));
       });
     }
 
@@ -1825,12 +1301,12 @@
       if (!wrap) return;
       document.querySelectorAll('[data-group]').forEach(btn => {
         const on = btn.dataset.group === state.groupBy;
-        btn.className = 'min-h-[40px] rounded-lg px-4 text-sm font-bold ' + (on ? 'bg-white text-emerald-800 shadow' : 'text-slate-500');
+        btn.setAttribute('aria-pressed',String(on));
       });
       const isPlot = state.groupBy === 'plot';
-      const map = {};
+      const map = Object.create(null);
       bills.forEach(b => {
-        const key = ((isPlot ? b.plotName : b.plate) || '').trim();
+        const key = ((isPlot ? b.plotName : plateLabel(b.plate)) || '').trim();
         const k = key || (isPlot ? 'ไม่ระบุแปลง' : 'ไม่ระบุทะเบียน');
         const g = map[k] || (map[k] = { key: key, name: k, net: 0, trips: 0, income: 0 });
         g.net += Number(b.netWeight) || 0;
@@ -1838,16 +1314,16 @@
         g.income += (Number(b.netWeight) || 0) * getBillCutRate(b);
       });
       const rows = Object.values(map).sort((a, b) => b.net - a.net);
-      if (!rows.length) { wrap.innerHTML = '<div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">ยังไม่มีบิลในช่วงที่เลือก</div>'; return; }
-      const max = rows[0].net || 1;
-      wrap.innerHTML = rows.map(g => `
-        <button type="button" data-gkey="${escapeHtml(g.key)}" class="block w-full rounded-xl border border-emerald-950/10 bg-white p-3 text-left active:bg-emerald-50">
-          <div class="flex items-center justify-between gap-3">
-            <div class="min-w-0"><div class="truncate font-bold text-emerald-950">${escapeHtml(isPlot ? g.name : plateLabel(g.name))}</div><div class="text-xs text-slate-500">${g.trips} เที่ยว • ค่าตัด ${fmtBaht(g.income)}</div></div>
-            <div class="shrink-0 text-right"><span class="text-xl font-extrabold text-emerald-700 tabular-nums">${fmtTon(g.net)}</span> <span class="text-xs text-slate-500">ตัน</span></div>
-          </div>
-          <div class="mt-2 h-2 overflow-hidden rounded-full bg-emerald-100"><div class="h-full rounded-full bg-emerald-500" style="width:${Math.max(3, g.net / max * 100)}%"></div></div>
-        </button>`).join('');
+      const total = rows.reduce((sum,r)=>sum+r.net,0);
+      wrap.innerHTML = rows.length ? rows.map(g => {
+        const share = percentOf(g.net,total);
+        return `<button type="button" data-gkey="${escapeHtml(g.key)}" class="rank-row" title="ดูบิลทั้งหมดของ${escapeHtml(g.name)}">
+         <div class="rank-line"><div><strong>${escapeHtml(g.name)}</strong><small>${g.trips} เที่ยว · ค่าตัด ${fmtBaht(g.income)}</small></div>
+           <span><b>${tonsText(g.net)}</b> ตัน<small>${percentage(share)}</small></span></div>
+         ${meter(share,g.name+' เทียบกับน้ำหนักทั้งหมด')}
+        </button>`;
+      }).join('') : emptyDash();
+
       wrap.querySelectorAll('[data-gkey]').forEach(btn => btn.addEventListener('click', () => {
         const si = document.getElementById('searchInput');
         si.value = btn.dataset.gkey;
@@ -1882,61 +1358,39 @@
     }
 
     function renderGoalChart(pct) {
-      const arc = Math.max(0, Math.min(100, pct));
-      const label = pct > 0 && pct < 0.01 ? '＜0.01%' :
-        pct < 100 && pct > 99.99 ? '＞99.99%' :
-        pct.toLocaleString('th-TH', {maximumFractionDigits:2}) + '%';
-      const status = pct > 100 ? 'เกินเป้าหมาย' : pct === 100 ? 'ถึงเป้าหมายแล้ว' : 'ของเป้าหมาย';
-      document.getElementById('goalChart').innerHTML = `
-        <svg viewBox="0 0 200 200" width="100%" style="display:block;height:auto" role="img" aria-label="ตัดอ้อยได้ ${label} ของเป้าหมาย">
-          <defs><linearGradient id="harvestGreen" x1="0" y1="0" x2="1" y2="1">
-            <stop stop-color="#047857"/><stop offset="1" stop-color="#10b981"/>
-          </linearGradient></defs>
-          <circle cx="100" cy="100" r="87" fill="white" stroke="#dbe5e4" stroke-width="20"/>
-          <circle cx="100" cy="100" r="87" fill="none" stroke="url(#harvestGreen)" stroke-width="20"
-            transform="rotate(-90 100 100)" pathLength="100" stroke-dasharray="${arc} 100"/>
-          <g text-anchor="middle">
-            <text x="100" y="99" fill="#064e3b" font-size="${Math.min(34, 192 / label.length)}" font-weight="800">${label}</text>
-            <text x="100" y="130" fill="#475569" font-size="14">${status}</text>
-          </g>
-        </svg>`;
+      const arc = Math.max(0, Math.min(100,pct));
+      const circumference = 2*Math.PI*78;
+      const label = pct>0 && pct<0.01 ? '＜0.01%' : pct<100 && pct>99.99 ? '＞99.99%' :
+        pct>100 && pct<100.01 ? '＞100%' : pct.toLocaleString('th-TH',{maximumFractionDigits:2})+'%';
+      const status = pct>100 ? 'เกินเป้าหมาย' : pct===100 ? 'ถึงเป้าแล้ว' : 'ของเป้าหมาย';
+      const ticks = Array.from({length:60},(_,i)=>`<path transform="rotate(${6*i} 100 100)" d="M100 2v${i%5===0?7:4}" stroke="${i%5===0?'#749d8c':'#c3d9cf'}" stroke-width="1.5"/>`).join('');
+      document.getElementById('goalChart').innerHTML = `<svg role="img" aria-label="ตัดได้ ${label} ของเป้าสะสม" viewBox="0 0 200 200">
+        <defs><linearGradient id="ringGreen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#047254"/><stop offset="1" stop-color="#58cb8e"/></linearGradient></defs>
+        ${ticks}
+        <circle cx="100" cy="100" r="78" fill="none" stroke="#e6efe9" stroke-width="17"/>
+        <circle class="goal-arc" cx="100" cy="100" r="78" fill="none" stroke="url(#ringGreen)" stroke-width="17"
+          transform="rotate(-90 100 100)" stroke-dasharray="${arc*circumference/100} ${circumference}"/>
+        ${arc>0 && arc<100 ? `<circle cx="100" cy="22" r="5" transform="rotate(${arc*3.6} 100 100)" stroke="#098553" stroke-width="3" fill="#fff"/>`:''}
+        <g text-anchor="middle"><text x="100" y="103" fill="#104b3e" font-size="${Math.min(36,182/label.length)}" letter-spacing="-.6" font-weight="800">${label}</text>
+          <text x="100" y="126" font-size="15" fill="#54746a">${status}</text></g></svg>`;
     }
-
     function renderAnnualGoal() {
-      const card = document.getElementById('annualGoalCard');
-      if (!card) return;
-
-      const target = getAnnualGoalTons();
-      const yearBills = getCurrentYearBills();
-
-      const totalNet = Math.round(yearBills.reduce((sum,b) => sum + (Number(b.netWeight) || 0), 0) * 1000) / 1000;
-      const remaining = Math.max(0, target - totalNet);
-      const pct = (totalNet / target) * 100;
-      const avgPayload = yearBills.length > 0 ? (totalNet / yearBills.length) : 20;
-      const tripsLeft = remaining > 0 ? Math.ceil(remaining / Math.max(avgPayload, 1)) : 0;
-
-      const avgDayEl = document.getElementById('goalAvgPerDay');
-      const tripsEl = document.getElementById('goalTripsEst');
-      const tons = n => n.toLocaleString('th-TH',{maximumFractionDigits:3}) + ' ตัน';
-      setText('goalCardSub', 'รวมทุกบิลที่มีวันที่ • ไม่จำกัดปี');
-      setText('goalCurrentTons', tons(totalNet));
-      setText('goalTargetTons', tons(target));
-      setText('goalRemainingLabel', totalNet > target ? 'เกินเป้า' : 'ยังเหลือ');
-      setText('goalRemainingTons', tons(Math.abs(target - totalNet)));
-      document.getElementById('goalDot').style.background = totalNet > target ? '#059669' : '#dbe5e4';
-      if (avgDayEl) {
-        avgDayEl.innerHTML = `สะสมแล้ว <strong class="text-slate-700 tabular-nums">${yearBills.length.toLocaleString('th-TH')}</strong> เที่ยว`;
-      }
-      if (tripsEl) {
-        if (tripsLeft <= 0) {
-          tripsEl.textContent = 'ครบเป้าหมายแล้ว';
-          tripsEl.className = 'inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700 border border-emerald-200 tabular-nums';
-        } else {
-          tripsEl.textContent = `อีก ~${tripsLeft.toLocaleString('th-TH')} เที่ยว (เฉลี่ย ${avgPayload.toFixed(1)} ตัน/เที่ยว)`;
-          tripsEl.className = 'inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-0.5 font-semibold text-amber-700 border border-amber-200/70 tabular-nums';
-        }
-      }
-      renderGoalChart(pct);
+      const target = getAnnualGoalTons(), dated = getCurrentYearBills();
+      const total = Math.round(dated.reduce((s,b)=>s+(Number(b.netWeight)||0),0)*1000)/1000;
+      const remain = Math.round((target-total)*1000)/1000;
+      const avg = dated.length ? total/dated.length : 0;
+      const tons = n => n.toLocaleString('th-TH',{maximumFractionDigits:3})+' ตัน';
+      setText('goalCardSub',`ทุกช่วงเวลา · ${dated.length.toLocaleString('th-TH')} เที่ยว`);
+      setText('goalCurrentTons',tons(total));
+      setText('goalTargetTons',tons(target));
+      setText('goalRemainingLabel',remain<0?'เกินเป้า':'คงเหลือ');
+      setText('goalRemainingTons',tons(Math.abs(remain)));
+      document.getElementById('goalDot').style.background = remain<=0?'#159767':'#d4e2da';
+      const estimate = document.getElementById('goalTripsEst');
+      estimate.classList.toggle('complete',remain<=0);
+      estimate.textContent = remain<=0 ? 'ถึงเป้าหมายแล้ว' : avg>0 ? `อีกประมาณ ${Math.ceil(remain/avg).toLocaleString('th-TH')} เที่ยว` : 'รอยอดเที่ยวแรก';
+      estimate.title = avg>0 ? `คำนวณจากค่าเฉลี่ย ${tonsText(avg)} ตันต่อเที่ยว` : '';
+      renderGoalChart(total/target*100);
     }
 
     (function bindAnnualGoalEvents() {
@@ -1995,33 +1449,22 @@
         if (plotVal !== 'ALL') parts.push(`แปลง: ${plotVal}`);
         if (fromVal || toVal) parts.push(`วันที่: ${fromVal ? formatThaiDate(fromVal) : 'เริ่มต้น'} – ${toVal ? formatThaiDate(toVal) : 'ปัจจุบัน'}`);
         if (typeVal !== 'ALL') parts.push(`ประเภท: ${typeVal}`);
-        subEl.textContent = parts.length ? parts.join(' • ') : 'กดดูใบชั่งเพื่อเปิดดูแบบจำลองบิล แบบ อ.๑';
+        subEl.textContent = parts.length ? parts.join(' • ') : 'เลือกบิลเพื่อดูใบชั่ง';
       }
 
-      const totalGross = bills.reduce((s, b) => s + (Number(b.grossWeight) || 0), 0);
-      const totalTare = bills.reduce((s, b) => s + (Number(b.tareWeight) || 0), 0);
       const totalNet = bills.reduce((s, b) => s + (Number(b.netWeight) || 0), 0);
       const freshNet = bills.filter(b => b.caneType === 'อ้อยสด').reduce((s, b) => s + (Number(b.netWeight) || 0), 0);
-      const freshPct = totalNet > 0 ? Math.round((freshNet / totalNet) * 100) : 0;
-      const uniqueTrucks = new Set(bills.map(b => b.plate)).size;
       const avgPayload = bills.length > 0 ? totalNet / bills.length : 0;
 
-      const grossRev = totalNet * (Number(state.settings.pricePerTon) || 0);
       const totalCutOnly = bills.reduce((s, b) => s + (Number(b.netWeight) || 0) * getBillCutRate(b), 0);
-      const totalHaulOnly = bills.reduce((s, b) => s + (Number(b.netWeight) || 0) * getBillHaulRate(b), 0);
-      const totalDeduct = totalCutOnly + totalHaulOnly;
-      const netProfit = Math.max(0, grossRev - totalDeduct);
       const avgCutRate = totalNet > 0 ? totalCutOnly / totalNet : (Number(state.settings.cutFee) || 0);
-      const avgNetPerTon = totalNet > 0 ? netProfit / totalNet : netRatePerTon();
-
       setText('navBillCount', state.bills.length);
-      setText('heroTotalNet', fmtTon(totalNet));
+      setText('heroTotalNet', tonsText(totalNet));
       setText('heroEstRevenue', fmtBaht(totalCutOnly));
-      setText('heroFreshBadge', `อ้อยสด ${freshPct}%`);
+      renderMeters(bills,totalNet,freshNet);
       setText('heroTrips', bills.length);
-      document.getElementById('heroFuel').innerHTML = fuelSummary(bills);
       setText('heroAvgPayload', fmtTon(avgPayload));
-      setText('heroAvgCutRate', Math.round(avgCutRate).toLocaleString('th-TH'));
+      setText('heroAvgCutRate',totalNet ? Math.round(avgCutRate).toLocaleString('th-TH') : '—');
       const nf = [ownerVal !== 'ALL', plotVal !== 'ALL', typeVal !== 'ALL', fromVal || toVal].filter(Boolean).length;
       const fc = document.getElementById('dashFilterCount');
       if (fc) { fc.textContent = nf; fc.classList.toggle('hidden', !nf); fc.classList.toggle('flex', !!nf); }
@@ -2031,247 +1474,73 @@
       renderGroupSummary(bills);
       renderChart(bills);
       renderAnnualGoal();
+      window.lucide?.createIcons();
     }
 
-    function renderRecentBills(sourceBills) {
-      const wrap = document.getElementById('recentBillsContainer');
-      const base = Array.isArray(sourceBills) ? sourceBills : state.bills;
-      const latest = [...base].sort((a, b) => (b.date || '').localeCompare(a.date || '') || Number(b.billNo) - Number(a.billNo)).slice(0, 5);
-      if (!latest.length) {
-        wrap.innerHTML = `<div class="col-span-2 rounded-2xl border border-dashed border-emerald-300 p-8 text-center text-sm text-emerald-900/60">ไม่พบบิลที่ตรงกับตัวกรองที่เลือก ลองกด "ล้างตัวกรอง" เพื่อดูข้อมูลทั้งหมด</div>`;
-        return;
-      }
-      wrap.innerHTML = latest.map(b => `
-        <div class="group flex items-center justify-between gap-3 rounded-2xl border border-emerald-950/10 bg-white p-4 shadow-sm transition hover:border-emerald-400 hover:shadow-md">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 font-extrabold text-emerald-800 border border-emerald-200 tabular-nums text-xs">
-              <i data-lucide="truck" class="h-5 w-5"></i>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-emerald-950 truncate">${escapeHtml(plateLabel(b.plate))}</span>
-                <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${b.caneType === 'อ้อยสด' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(b.caneType)}</span>
-              </div>
-              <div class="text-xs text-emerald-900/60 truncate">${formatThaiDate(b.date)} • ${escapeHtml(b.plotName || 'ไม่ระบุแปลง')} • ค่าตัด ${getBillCutRate(b)} บ./ต.</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-3 shrink-0">
-            <div class="text-right">
-              <div class="text-base font-extrabold text-emerald-700 tabular-nums">${fmtTon(b.netWeight)}</div>
-              <div class="text-[10px] text-emerald-900/55">ตันสุทธิ</div>
-            </div>
-            <button data-view-slip="${escapeHtml(b.id)}" class="rounded-xl bg-emerald-50 p-2 text-emerald-700 hover:bg-emerald-600 hover:text-white transition" title="ดูใบชั่ง แบบ อ.๑">
-              <i data-lucide="file-text" class="h-4 w-4"></i>
-            </button>
-          </div>
-        </div>
-      `).join('');
-
-      wrap.querySelectorAll('[data-view-slip]').forEach(btn => {
-        btn.addEventListener('click', () => openSlipModal(btn.dataset.viewSlip));
-      });
-      lucide.createIcons();
+    const tonsText = value => Number(value || 0).toLocaleString('th-TH',{minimumFractionDigits:3,maximumFractionDigits:3});
+    const percentOf = (n,d) => d>0 ? Math.max(0,Math.min(100,n/d*100)) : 0;
+    function percentage(p) {
+      if (p>0 && p<.1) return '＜0.1%';
+      if (p<100 && p>99.9) return '＞99.9%';
+      return p.toLocaleString('th-TH',{maximumFractionDigits:1}) + '%';
+    }
+    function meter(pct,label) {
+      const width = Math.max(0,Math.min(100,Number(pct)||0));
+      return `<div class="track" role="meter" aria-label="${escapeHtml(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${width.toFixed(3)}" aria-valuetext="${percentage(width)}"><span style="width:${width}%"></span></div>`;
+    }
+    function emptyDash() {
+      return `<div class="dash-empty"><i data-lucide="inbox"></i>${state.bills.length ? 'ไม่มีบิลตรงกับตัวกรอง' : 'ยังไม่มีบิลที่บันทึกไว้'}</div>`;
+    }
+    function renderMeters(bills,total,fresh) {
+      const freshShare = percentOf(fresh,total);
+      const amounts = bills.map(liters).filter(v=>v!==null);
+      const fuel = amounts.reduce((s,v)=>s+v,0);
+      const count = amounts.length, all = bills.length;
+      const recorded = percentOf(count,all);
+      setText('heroFreshBadge',total>0 ? percentage(freshShare) : '—');
+      setText('fuelPct',all ? percentage(recorded) : '—');
+      document.getElementById('freshMeter').innerHTML = meter(freshShare,'สัดส่วนอ้อยสดต่อน้ำหนักสุทธิ');
+      document.getElementById('fuelMeter').innerHTML = meter(recorded,'สัดส่วนเที่ยวที่กรอกปริมาณน้ำมัน');
+      document.getElementById('freshStats').innerHTML = `<span>อ้อยสด <b>${tonsText(fresh)}</b> ตัน</span><span>ประเภทอื่น <b>${tonsText(Math.max(0,total-fresh))}</b> ตัน</span>`;
+      document.getElementById('heroFuel').innerHTML = `<span>กรอกแล้ว <b>${count}/${all}</b> เที่ยว</span><span>รวม <b>${fmtFuel(count ? fuel : null)}</b> ลิตร</span><span>เฉลี่ย <b>${fmtFuel(count ? fuel/count : null)}</b> ลิตร/เที่ยว</span>`;
     }
 
-    function renderChart(sourceBills) {
-      const ctx = document.getElementById('truckWeightChart');
-      if (!ctx) return;
-
-      const byPlate = Object.create(null);
-      (Array.isArray(sourceBills) ? sourceBills : state.bills).forEach(b => {
-        byPlate[b.plate] = (byPlate[b.plate] || 0) + (Number(b.netWeight) || 0);
-      });
-
-      const entries = Object.entries(byPlate)
-        .map(([plate, weight]) => ({ plate, weight: Number(weight.toFixed(3)) }))
-        .sort((a, b) => b.weight - a.weight);
-
-      const hasData = entries.length > 0;
-      const plates = hasData ? entries.map(e => plateLabel(e.plate)) : ['ยังไม่มีข้อมูล'];
-      const values = hasData ? entries.map(e => e.weight) : [0];
-      const totalWeight = values.reduce((sum, v) => sum + v, 0);
-      const maxVal = hasData ? Math.max(...values, 0) : 0;
-
-      const totalBadge = document.getElementById('truckWeightTotalBadge');
-      if (totalBadge) {
-        totalBadge.textContent = `รวม ${totalWeight.toFixed(1)} ตัน`;
+    function renderChart(bills) {
+      const map = new Map();
+      for (const b of bills) {
+        const name = plateLabel(b.plate) || 'ไม่ระบุทะเบียน';
+        const row = map.get(name) || {name,weight:0,trips:0};
+        row.weight += Number(b.netWeight)||0;
+        row.trips++;
+        map.set(name,row);
       }
-
-      const mobile = document.getElementById('mobileTruckChart');
-      mobile.innerHTML = hasData ? entries.map(({plate, weight}) => {
-        const relative = totalWeight > 0 ? Math.min(100, Math.max(0, weight / totalWeight * 100)) : 0;
-        const share = relative.toFixed(1);
-        const name = plateName(plate);
-        const title = (name ? name + ' · ' : '') + (plate || 'ไม่ระบุทะเบียน');
-        return `<div class="truck-row" role="listitem">
-          <div class="truck-caption"><strong>${escapeHtml(title)}</strong>
-            <span>${weight.toLocaleString('th-TH',{maximumFractionDigits:3})} ตัน <small>(${share}%)</small></span>
-          </div>
-          <div class="truck-track" aria-hidden="true"><i style="width:${relative}%"></i></div>
+      const rows = [...map.values()].sort((a,b)=>b.weight-a.weight);
+      const total = rows.reduce((s,r)=>s+r.weight,0);
+      setText('truckWeightTotalBadge', tonsText(total)+' ตัน');
+      const colors = [['#067556','#4cc091','#e0f6eb'],['#216ca3','#60b0d5','#e6f4fc'],['#ac640e','#f3b94b','#fff2d9'],['#6955ab','#a892e2','#f1edfc']];
+      document.getElementById('mobileTruckChart').innerHTML = rows.length ? rows.map((r,i)=>{
+        const share = percentOf(r.weight,total);
+        const [start,end,tone] = colors[i%colors.length];
+        return `<div role="listitem" class="rank-row" style="--start:${start};--end:${end};--tone:${tone}">
+          <div class="truck-line"><div><em>${String(i+1).padStart(2,'0')}</em><div><strong>${escapeHtml(r.name)}</strong><small>${r.trips} เที่ยว</small></div></div>
+            <span><b>${tonsText(r.weight)}</b> ตัน<small>${percentage(share)}</small></span></div>
+          ${meter(share,r.name+' เทียบกับน้ำหนักทั้งหมด')}
         </div>`;
-      }).join('') : '<p class="text-center text-sm">ยังไม่มีบิลในช่วงที่เลือก</p>';
-      if (state.chartInstance) {
-        state.chartInstance.destroy();
-        state.chartInstance = null;
-      }
-      if (window.matchMedia('(max-width: 767px)').matches || typeof Chart === 'undefined') return;
-
-      ctx.parentElement.style.height = Math.max(128, plates.length * 46 + 38) + 'px';
-
-      // Luminous emerald-to-mint monochrome scale on dark frosted glass
-      const paletteStops = [
-        ['#047857', '#10b981', '#6ee7b7'],
-        ['#065f46', '#059669', '#34d399'],
-        ['#115e59', '#10b981', '#4ade80'],
-        ['#0f766e', '#14b8a6', '#5eead4'],
-        ['#047857', '#22c55e', '#86efac']
-      ];
-      const hoverStops = [
-        ['#059669', '#34d399', '#a7f3d0'],
-        ['#047857', '#10b981', '#6ee7b7'],
-        ['#0d9488', '#34d399', '#86efac'],
-        ['#0d9488', '#2dd4bf', '#99f6e4'],
-        ['#059669', '#4ade80', '#bbf7d0']
-      ];
-
-      const makeBarGradient = (context, stops) => {
-        const { chart, dataIndex } = context;
-        const area = chart.chartArea;
-        const colors = stops[Math.min(dataIndex, stops.length - 1)];
-        if (!area) return colors[1];
-        const grad = chart.ctx.createLinearGradient(area.left, 0, area.right, 0);
-        grad.addColorStop(0, colors[0]);
-        grad.addColorStop(0.55, colors[1]);
-        grad.addColorStop(1, colors[2]);
-        return grad;
-      };
-
-      const roundedRect = (c, x, y, w, h, r) => {
-        const radius = Math.min(r, h / 2, Math.abs(w) / 2);
-        c.beginPath();
-        c.moveTo(x + radius, y);
-        c.lineTo(x + w - radius, y);
-        c.quadraticCurveTo(x + w, y, x + w, y + radius);
-        c.lineTo(x + w, y + h - radius);
-        c.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-        c.lineTo(x + radius, y + h);
-        c.quadraticCurveTo(x, y + h, x, y + h - radius);
-        c.lineTo(x, y + radius);
-        c.quadraticCurveTo(x, y, x + radius, y);
-        c.closePath();
-      };
-
-      const trackAndLabelPlugin = {
-        id: 'truckWeightTrackAndLabels',
-        beforeDatasetsDraw(chart) {
-          const { ctx: c, chartArea, scales: { y } } = chart;
-          const meta = chart.getDatasetMeta(0);
-          if (!chartArea || !meta || !meta.data.length) return;
-          c.save();
-          meta.data.forEach((bar) => {
-            const h = bar.height || 22;
-            const yTop = bar.y - h / 2;
-            roundedRect(c, chartArea.left, yTop, chartArea.right - chartArea.left, h, h / 2);
-            c.fillStyle = '#f1f5f9';
-            c.fill();
-          });
-          c.restore();
-        },
-        afterDatasetsDraw(chart) {
-          if (!hasData) return;
-          const { ctx: c } = chart;
-          const meta = chart.getDatasetMeta(0);
-          const data = chart.data.datasets[0].data;
-          c.save();
-          c.font = '700 12.5px "Inter", "Noto Sans Thai", sans-serif';
-          c.textBaseline = 'middle';
-          c.textAlign = 'left';
-          meta.data.forEach((bar, i) => {
-            const val = Number(data[i] || 0);
-            const labelText = `${val.toFixed(1)} ตัน`;
-            c.fillStyle = i === 0 ? '#065f46' : '#334155';
-            c.fillText(labelText, bar.x + 10, bar.y + 0.5);
-          });
-          c.restore();
-        }
-      };
-
-      state.chartInstance = new Chart(ctx, {
-        type: 'bar',
-        plugins: [trackAndLabelPlugin],
-        data: {
-          labels: plates,
-          datasets: [{
-            label: 'น้ำหนักสุทธิรวม (ตัน)',
-            data: values,
-            backgroundColor: (context) => makeBarGradient(context, paletteStops),
-            hoverBackgroundColor: (context) => makeBarGradient(context, hoverStops),
-            borderRadius: 999,
-            borderSkipped: false,
-            barPercentage: 0.72,
-            categoryPercentage: 0.82,
-            maxBarThickness: 22
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          indexAxis: 'y',
-          layout: {
-            padding: { right: 56, top: 2, bottom: 2 }
-          },
-          animation: {
-            duration: 500,
-            easing: 'easeOutQuart'
-          },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: '#064e3b', borderColor: 'rgba(16, 185, 129, 0.30)', borderWidth: 1,
-              padding: 10,
-              cornerRadius: 10,
-              displayColors: false,
-              titleFont: { family: 'Noto Sans Thai', size: 13, weight: 700 },
-              bodyFont: { family: 'Inter', size: 12, weight: 500 },
-              callbacks: {
-                title: (items) => `รถ ${items[0].label}`,
-                label: (c) => {
-                  const val = Number(c.raw || 0);
-                  const pct = totalWeight > 0 ? (val / totalWeight) * 100 : 0;
-                  return `น้ำหนักสุทธิ: ${val.toFixed(3)} ตัน (${pct.toFixed(1)}%)`;
-                }
-              }
-            }
-          },
-          scales: {
-            x: {
-              beginAtZero: true,
-              suggestedMax: maxVal > 0 ? Math.ceil(maxVal * 1.15) : 10,
-              border: { display: false, dash: [4, 4] },
-              grid: {
-                color: '#e2e8f0',
-                drawTicks: false
-              },
-              ticks: {
-                padding: 8,
-                color: '#64748b',
-                font: { family: 'Inter', size: 11.5, weight: 600 },
-                callback: v => v
-              }
-            },
-            y: {
-              border: { display: false },
-              grid: { display: false },
-              ticks: {
-                padding: 10,
-                color: '#0f2419',
-                font: { family: 'Noto Sans Thai', size: 13, weight: 700 }
-              }
-            }
-          }
-        }
-      });
+      }).join('') : emptyDash();
     }
+
+    function renderRecentBills(bills) {
+      const wrap = document.getElementById('recentBillsContainer');
+      const latest = [...bills].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')) || billSortNumber(b)-billSortNumber(a)).slice(0,5);
+      wrap.innerHTML = latest.length ? latest.map(b=>`<button type="button" class="recent-row" data-view-slip="${escapeHtml(b.id)}">
+        <span>#${escapeHtml(b.billNo)}<small>${formatThaiDate(b.date)}</small></span>
+        <span>${escapeHtml(plateLabel(b.plate))}<small>${escapeHtml(b.plotName || 'ไม่ระบุแปลง')}</small></span>
+        <span>${escapeHtml(b.caneType||'—')}<small>ค่าตัด ${getBillCutRate(b)} บาท/ตัน</small></span>
+        <span>${tonsText(b.netWeight)} ตัน<small>${fmtBaht((Number(b.netWeight)||0)*getBillCutRate(b))}</small></span>
+        <i data-lucide="chevron-right"></i></button>`).join('') : emptyDash();
+      wrap.querySelectorAll('[data-view-slip]').forEach(btn=>btn.addEventListener('click',()=>openSlipModal(btn.dataset.viewSlip)));
+    }
+
 
     // ==================== RENDER LEDGER ====================
     function getFilteredBills() {
@@ -2281,15 +1550,15 @@
 
       let list = state.bills.filter(b => {
         const matchType = type === 'ALL' || b.caneType === type;
-        const matchQ = !q || [b.billNo, b.plate, plateName(b.plate), b.owner, b.plotName, b.weighInNo, b.sampleNo, b.qrCode].some(v => String(v || '').toLowerCase().includes(q));
+        const matchQ = !q || [b.billNo, b.plate, canonicalPlate(b.plate), plateName(b.plate), b.owner, b.plotName, b.weighInNo, b.sampleNo, b.qrCode].some(v => String(v || '').toLowerCase().includes(q));
         return matchType && matchQ;
       });
 
       list.sort((a, b) => {
-        if (sort === 'billAsc') return Number(a.billNo) - Number(b.billNo);
+        if (sort === 'billAsc') return billSortNumber(a) - billSortNumber(b);
         if (sort === 'netDesc') return (Number(b.netWeight) || 0) - (Number(a.netWeight) || 0);
-        if (sort === 'dateDesc') return (b.date || '').localeCompare(a.date || '') || Number(b.billNo) - Number(a.billNo);
-        return Number(b.billNo) - Number(a.billNo);
+        if (sort === 'dateDesc') return (b.date || '').localeCompare(a.date || '') || billSortNumber(b) - billSortNumber(a);
+        return billSortNumber(b) - billSortNumber(a);
       });
       return list;
     }
@@ -2302,16 +1571,17 @@ function billKey(b) {
     function duplicateKeys() {
       const seen = new Set(), duplicates = new Set();
       for (const b of state.bills) {
-        const k = billKey(b);
-        if (seen.has(k)) duplicates.add(k);
-        seen.add(k);
+        for (const k of sourceKeys(b)) {
+          if (seen.has(k)) duplicates.add(k);
+          seen.add(k);
+        }
       }
       return duplicates;
     }
     function renderLedger() {
       const duplicates = duplicateKeys();
-      const flag = b => duplicates.has(billKey(b)) || b.conflict
-        ? '<span class="block text-xs font-bold text-rose-700">' + (duplicates.has(billKey(b)) || b.conflict === 'DUPLICATE' ? 'ตรวจบิลซ้ำ' : 'ตรวจการซิงก์') + (b.synced === false ? ' • ในเครื่อง' : ' • ในชีต') + '</span>' : '';
+      const flag = b => sourceKeys(b).some(k => duplicates.has(k)) || b.conflict
+        ? '<span class="block text-xs font-bold text-rose-700">' + (sourceKeys(b).some(k => duplicates.has(k)) || b.conflict === 'DUPLICATE' ? 'ตรวจบิลซ้ำ' : 'ตรวจการซิงก์') + (b.synced === false ? ' • ในเครื่อง' : ' • ในชีต') + '</span>' : '';
       const count = duplicates.size;
       setText('duplicateNotice',count ? 'พบเลขบิลและวันที่ซ้ำกัน ' + count + ' กลุ่ม ยอดรวมยังนับทุกใบ กรุณาเทียบทะเบียน น้ำหนัก น้ำมัน และรูปก่อนลบ' : '');
 
@@ -2341,7 +1611,7 @@ function billKey(b) {
         <tr class="transition hover:bg-emerald-50/50">
           <td class="px-4 py-3 font-extrabold text-emerald-950 tabular-nums">#${escapeHtml(b.billNo)}${flag(b)}</td>
           <td class="px-4 py-3 text-xs text-slate-700 whitespace-nowrap">${formatThaiDate(b.date)}</td>
-          <td class="px-4 py-3 whitespace-nowrap"><div class="font-bold text-slate-900">${escapeHtml(plateLabel(b.plate))}${plateName(b.plate) ? ' <span class="text-[11px] font-normal text-slate-500">' + escapeHtml(b.plate) + '</span>' : ''}</div><div class="text-[11px] text-slate-500">${escapeHtml(b.owner)} • <span class="text-amber-700 font-semibold">${escapeHtml(b.plotName || '-')} (${getBillCutRate(b)} บ./ต.)</span></div></td>
+          <td class="px-4 py-3 whitespace-nowrap"><div class="font-bold text-slate-900">${escapeHtml(plateLabel(b.plate))}${plateName(b.plate) ? ' <span class="text-[11px] font-normal text-slate-500">' + escapeHtml(canonicalPlate(b.plate)) + '</span>' : ''}</div><div class="text-[11px] text-slate-500">${escapeHtml(b.owner)} • <span class="text-amber-700 font-semibold">${escapeHtml(b.plotName || '-')} (${getBillCutRate(b)} บ./ต.)</span></div></td>
           <td class="px-4 py-3 text-xs text-slate-600 tabular-nums whitespace-nowrap">${escapeHtml(b.timeIn || '-')} – ${escapeHtml(b.timeOut || '-')}</td>
           <td class="px-4 py-3">
             <span class="rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap ${b.caneType === 'อ้อยสด' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(b.caneType)}</span>
@@ -2398,7 +1668,7 @@ function billKey(b) {
       }));
       document.querySelectorAll('[data-action="edit"]').forEach(btn => btn.addEventListener('click', () => loadBillForEdit(btn.dataset.id)));
       document.querySelectorAll('[data-action="delete"]').forEach(btn => btn.addEventListener('click', () => openDeleteModal(btn.dataset.id)));
-      lucide.createIcons();
+      window.lucide?.createIcons();
     }
 
     // ==================== RENDER FLEET ====================
@@ -2406,15 +1676,17 @@ function billKey(b) {
       const grid = document.getElementById('fleetCardsGrid');
       const map = Object.create(null);
       state.bills.forEach(b => {
-        if (!map[b.plate]) {
-          map[b.plate] = { plate: b.plate, trips: 0, net: 0, tareSum: 0, durations: [], bills: [] };
+        const driver = plateLabel(b.plate);
+        if (!map[driver]) {
+          map[driver] = { driver, plates: new Set(), trips: 0, net: 0, tareSum: 0, durations: [], bills: [] };
         }
-        map[b.plate].bills.push(b);
-        map[b.plate].trips++;
-        map[b.plate].net += Number(b.netWeight) || 0;
-        map[b.plate].tareSum += Number(b.tareWeight) || 0;
+        map[driver].bills.push(b);
+        plateParts(b.plate).forEach(p => map[driver].plates.add(p));
+        map[driver].trips++;
+        map[driver].net += Number(b.netWeight) || 0;
+        map[driver].tareSum += Number(b.tareWeight) || 0;
         const dur = calcDurationMinutes(b.timeIn, b.timeOut);
-        if (dur !== null) map[b.plate].durations.push(dur);
+        if (dur !== null) map[driver].durations.push(dur);
       });
 
       const trucks = Object.values(map).sort((a, b) => b.net - a.net);
@@ -2432,11 +1704,11 @@ function billKey(b) {
             <div class="flex items-center justify-between gap-2">
               <div class="flex min-w-0 items-center gap-3">
                 <div class="icon-3d-wrap h-14 w-14 shrink-0 p-1">
-                  <img src="${window.assetUrl ? window.assetUrl('iconTruck') : './assets/images/icon-3d-truck.webp'}" alt="รถบรรทุกอ้อย" class="icon-3d-img truck-card-3d h-12 w-12" />
+                  <i data-lucide="truck"></i>
                 </div>
                 <div>
-                  <h3 class="text-lg font-extrabold text-emerald-950">${escapeHtml(plateLabel(t.plate))}</h3>
-                  <p class="text-xs text-emerald-900/60">ส่งเข้าโรงงานแล้ว ${t.trips} เที่ยว${plateName(t.plate) ? ' • ' + escapeHtml(t.plate) : ''}</p>
+                  <h3 class="text-lg font-extrabold text-emerald-950">${escapeHtml(t.driver)}</h3>
+                  <p class="text-xs text-emerald-900/60">ส่งเข้าโรงงานแล้ว ${t.trips} เที่ยว${t.plates.size && !t.plates.has(t.driver) ? ' • ' + escapeHtml([...t.plates].sort().join(' / ')) : ''}</p>
                 </div>
               </div>
               <span class="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">พร้อมใช้งาน</span>
@@ -2461,7 +1733,7 @@ function billKey(b) {
           </div>
         `;
       }).join('');
-      lucide.createIcons();
+      window.lucide?.createIcons();
     }
 
     // ==================== SLIP REPLICA MODAL (แบบ อ.๑) ====================
@@ -2491,7 +1763,7 @@ function billKey(b) {
           <div class="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 border-b border-stone-300 pb-3">
             <div>ผู้ว่าจ้าง (ชื่อในบิล): <strong>${escapeHtml(b.owner)}</strong></div>
             <div>ทะเบียนชาวไร่: <strong class="tabular-nums">${escapeHtml(b.farmerId)}</strong> • เลขที่ชั่งเข้า: <strong class="tabular-nums">${escapeHtml(b.weighInNo || '-')}</strong></div>
-            <div>ทะเบียนรถ: <strong class="text-sm">${escapeHtml(b.plate)}</strong>${plateName(b.plate) ? ' (' + escapeHtml(plateName(b.plate)) + ')' : ''}</div>
+            <div>ทะเบียนรถ: <strong class="text-sm">${escapeHtml(canonicalPlate(b.plate))}</strong>${plateName(b.plate) ? ' (' + escapeHtml(plateName(b.plate)) + ')' : ''}</div>
             <div>เวลาเข้า: <strong class="tabular-nums">${escapeHtml(b.timeIn || '-')}</strong> น. | ออก: <strong class="tabular-nums">${escapeHtml(b.timeOut || '-')}</strong> น.</div>
           </div>
 
@@ -2555,7 +1827,7 @@ function billKey(b) {
       if (isNaN(g) || isNaN(t)) {
         badge.className = 'inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600';
         badge.innerHTML = '<i data-lucide="info" class="h-3.5 w-3.5"></i> รอตรวจสอบน้ำหนัก';
-        lucide.createIcons();
+        window.lucide?.createIcons();
         return;
       }
 
@@ -2567,7 +1839,7 @@ function billKey(b) {
         badge.className = 'inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800';
         badge.innerHTML = `<i data-lucide="alert-triangle" class="h-3.5 w-3.5"></i> ส่วนต่างควรเป็น ${calc.toFixed(3)} ตัน`;
       }
-      lucide.createIcons();
+      window.lucide?.createIcons();
     }
 
     function fillForm(data) {
@@ -2578,7 +1850,9 @@ function billKey(b) {
       document.getElementById('f_owner').value = data.owner || 'สมชาติ หมวกเหล็ก';
       document.getElementById('f_farmerId').value = data.farmerId || '51';
       document.getElementById('f_weighInNo').value = data.weighInNo || '';
-      document.getElementById('f_plate').value = data.plate || '';
+      document.getElementById('f_plate').value = canonicalPlate(data.plate);
+      renderPlateHint();
+      renderMergePanel();
       document.getElementById('f_timeIn').value = data.timeIn || '';
       document.getElementById('f_timeOut').value = data.timeOut || '';
       document.getElementById('f_caneType').value = data.caneType || 'อ้อยสด';
@@ -2600,6 +1874,9 @@ function billKey(b) {
     function resetForm() {
       state.editingId = null;
       document.getElementById('ocrForm').reset();
+      state.mergeSources = null;
+      renderPlateHint();
+      renderMergePanel();
       document.getElementById('f_factory').value = 'บริษัท น้ำตาลสระบุรี จำกัด';
       document.getElementById('f_owner').value = 'สมชาติ หมวกเหล็ก';
       document.getElementById('f_farmerId').value = '51';
@@ -2624,6 +1901,7 @@ function billKey(b) {
         state.activeQueueIdx = -1;
         renderQueueButtons();
       }
+      state.mergeSources = null;
       state.editingId = id;
       fillForm(b);
       document.getElementById('submitBtnLabel').textContent = 'อัปเดตข้อมูลบิล';
@@ -2726,64 +2004,25 @@ function billKey(b) {
     }
 
     function extractLicensePlate(rawText, strict = false) {
-      const normalized = normalizeOcrText(rawText)
-        .replace(/[–—−_]/g, '-');
-
-      // Strategy 0: Match exact digits against known truck plates already saved
-      const knownPlates = [...new Set(state.bills.map(b => (b.plate || '').trim()).filter(Boolean))];
-      for (const kp of knownPlates) {
-        const digitsOnly = kp.replace(/\D/g, '');
-        if (digitsOnly.length >= 6) {
-          const pat = digitsOnly.slice(-6, -4) + '[\\s\\-._:]{0,4}' + digitsOnly.slice(-4);
-          if (new RegExp(pat).test(normalized)) {
-            return `${digitsOnly.slice(-6, -4)}-${digitsOnly.slice(-4)}`;
-          }
-        } else if (digitsOnly.length === 4) {
-          if (new RegExp('\\b' + digitsOnly + '\\b').test(normalized)) {
-            return digitsOnly;
-          }
-        }
-      }
-
-      // Strategy 1: Digits right after "ทะเบียนรถ" (tolerates dotted leaders & Thai province prefix like สบ-)
-      const labelMatch = normalized.match(/ทะเบียน\s*รถ[^\d]{0,70}?(?<!\d)(\d{2})[\s\-._:]{0,3}(\d{4})(?!\d)/);
-      if (labelMatch) {
-        const pfx = parseInt(labelMatch[1], 10);
-        if (pfx >= 10 && pfx <= 99) return `${labelMatch[1]}-${labelMatch[2]}`;
-      }
-
+      const text = normalizeOcrText(rawText).replace(/[‐‑_]/g,'-');
+      // Give the labelled value priority over old entries, QR codes and bill numbers.
+      const label = text.match(/ทะเบียน\s*รถ[^\d]{0,70}(\d{2})[\s\-._:]{0,4}(\d{4})(?!\d)/);
+      if (label && Number(label[1]) >= 10) return singlePlate(label[1] + '-' + label[2]);
+      const known = new Set(knownPlates());
+      const withoutQr = text.replace(/W-\d{4,7}-\d{3,6}-\d{6}/gi, ' ');
+      const matches = [...withoutQr.matchAll(/(?<!\d)(\d{2})([ \t\-._:]{0,4})(\d{4})(?!\d)/g)];
+      const hit = matches.find(m => known.has(singlePlate(m[1] + '-' + m[3])));
+      if (hit) return singlePlate(hit[1] + '-' + hit[3]);
       if (strict) return '';
-
-      // Strategy 2: Prefer real Thai commercial truck plate series (70-99)-XXXX, skipping phone/postal/year
-      const allMatches = [...normalized.matchAll(/(?<!\d)(\d{2})[\s\-._:]{1,3}(\d{4})(?!\d)/g)];
-      const filtered = allMatches.filter(m => {
-        const p1 = m[1], p2 = m[2];
-        if (p2 === '2568' || p2 === '2569' || p2 === '2570' || p2 === '0892' || p2 === '0893') return false;
-        if (p1 === '02' || p1 === '18') return false;
-        return true;
-      });
-      const truckPref = filtered.find(m => {
-        const n = parseInt(m[1], 10);
-        return n >= 70 && n <= 99;
-      });
-      if (truckPref) return `${truckPref[1]}-${truckPref[2]}`;
-      if (filtered.length) return `${filtered[0][1]}-${filtered[0][2]}`;
-
-      // Strategy 3: 4-digit tail matching a known plate
-      for (const kp of knownPlates) {
-        const tail4 = kp.replace(/\D/g, '').slice(-4);
-        if (tail4.length === 4 && new RegExp('\\b' + tail4 + '\\b').test(normalized)) {
-          return kp;
-        }
-      }
-
-      return '';
-    }
-    function formatPlateString(str) {
-      const cleaned = str.replace(/[\s._:]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
-      const m2 = cleaned.match(/(\d{2})-?(\d{4})$/);
-      if (m2) return `${m2[1]}-${m2[2]}`;
-      return cleaned;
+      const filtered = matches.filter(m => m[2] && !['02','18'].includes(m[1]) &&
+        !['2568','2569','2570','0892','0893'].includes(m[3]));
+      const pick = filtered.find(m => Number(m[1]) >= 70) || filtered[0];
+      if (pick) return singlePlate(pick[1] + '-' + pick[3]);
+      // Only infer a missing prefix from the plate field, never a random four-digit bill number.
+      const tail = text.match(/ทะเบียน\s*รถ[^\d]{0,50}(\d{4})(?!\d)/) || text.match(/^\s*(\d{4})\s*$/);
+      if (!tail) return '';
+      const options = [...known].filter(p => /^\d{2}-\d{4}$/.test(p) && p.endsWith(tail[1]));
+      return options.length === 1 ? options[0] : '';
     }
 
     function extractThaiDateIso(clean) {
@@ -2823,10 +2062,10 @@ function billKey(b) {
 
     // ---- Weight parsing: label-anchored -> reading order -> arithmetic repair (gross - tare = net) ----
     function plateTareHint(plate) {
-      const p = String(plate || '').replace(/\D/g, '');
+      const p = canonicalPlate(plate);
       if (!p) return undefined;
       const arr = (state.bills || [])
-        .filter(b => String(b.plate || '').replace(/\D/g, '') === p)
+        .filter(b => canonicalPlate(b.plate) === p)
         .map(b => Number(b.tareWeight)).filter(v => v > 0).sort((a, b) => a - b);
       return arr.length ? arr[Math.floor(arr.length / 2)] : undefined;
     }
@@ -3057,7 +2296,7 @@ function billKey(b) {
         owner: document.getElementById('f_owner').value.trim(),
         farmerId: document.getElementById('f_farmerId').value.trim(),
         weighInNo: document.getElementById('f_weighInNo').value.trim(),
-        plate: document.getElementById('f_plate').value.trim(),
+        plate: canonicalPlate(document.getElementById('f_plate').value),
         timeIn: document.getElementById('f_timeIn').value.trim(),
         timeOut: document.getElementById('f_timeOut').value.trim(),
         caneType: document.getElementById('f_caneType').value,
@@ -3069,7 +2308,7 @@ function billKey(b) {
         plotName: document.getElementById('f_plotName').value.trim(),
         distanceKm: document.getElementById('f_distanceKm').value !== '' ? parseFloat(document.getElementById('f_distanceKm').value) : null,
         cutFeePerTon: document.getElementById('f_cutFeePerTon').value !== '' ? parseFloat(document.getElementById('f_cutFeePerTon').value) : state.settings.cutFee,
-        haulFeePerTon: 0,
+        haulFeePerTon: Number(document.getElementById('f_haulFeePerTon').value || 0),
         qrCode: document.getElementById('f_qrCode').value.trim()
       };
     }
@@ -3128,6 +2367,7 @@ function billKey(b) {
     }
 
     const AI_BILL_PROMPT = `นี่คือใบรับอ้อย/ใบชั่ง (แบบ อ.1) ของโรงงานน้ำตาล ให้อ่านค่าที่พิมพ์บนบิลให้ตรงตามจริง ห้ามเดา
+ตรวจเลขในช่องทะเบียนรถซ้ำ โดยเฉพาะ 85-5008 และ 85-5010 อย่าใช้เลขที่บิลหรือทะเบียนชาวไร่แทนทะเบียนรถ ถ้าเป็นรถอื่นให้อ่านตามที่พิมพ์
 ตอบเป็น JSON อย่างเดียว ไม่มีข้อความอื่น:
 {"billNo":"เลขที่ (มุมขวาบน) เป็นตัวเลข","dateISO":"YYYY-MM-DD (ค.ศ. = พ.ศ.-543)","plate":"ทะเบียนรถ เอาเฉพาะเลข 2 หลัก-4 หลัก เช่น 85-2456 (ตัดอักษรจังหวัดออก)","farmerId":"ทะเบียนชาวไร่","weighInNo":"เลขที่ชั่งเข้า","owner":"เจ้าของอ้อย","timeIn":"HH:MM:SS เวลาชั่งเข้า","timeOut":"HH:MM:SS เวลาชั่งออก","grossTon":"น้ำหนักรวม","tareTon":"น้ำหนักรถ","netTon":"น้ำหนักสุทธิ","caneType":"fresh|burnt|other"}
 กฎ: น้ำหนักเป็นตัน 3 ทศนิยม และต้องได้ รวม − รถ = สุทธิ ให้ตรวจตัวเลขซ้ำก่อนตอบ ถ้าอ่านช่องไหนไม่ออกให้ใส่ null`;
@@ -3162,8 +2402,8 @@ function billKey(b) {
 
     function aiObjToBill(o, qrList) {
       const num = (v) => { const x = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(x) && x > 0 ? x : undefined; };
-      const pm = String(o.plate || '').match(/(\d{2})\D{0,3}(\d{4})/);
-      const plate = pm ? `${pm[1]}-${pm[2]}` : '';
+      const pm = normalizeOcrText(o.plate).match(/(?<!\d)(\d{2})\D{0,4}(\d{4})(?!\d)/);
+      const plate = pm ? singlePlate(pm[1] + '-' + pm[2]) : '';
       const w = resolveWeights({ gross: num(o.grossTon), tare: num(o.tareTon), net: num(o.netTon) }, [], plateTareHint(plate));
       const ct = o.caneType === 'burnt'
         ? { caneType: 'อ้อยที่ถูกเผา', caneCode: '009 อ้อยท่อนไฟไหม้' }
@@ -3201,10 +2441,9 @@ function billKey(b) {
         const rawBox = document.getElementById('rawOcrBox');
         rawBox.classList.remove('hidden');
         document.getElementById('rawOcrText').textContent = '[AI vision]\n' + JSON.stringify(objs, null, 2);
-        if (pair) { state.parsedQueue = bills; state.activeQueueIdx = 0; renderQueueButtons(); fillForm(bills[0]); }
-        else { state.parsedQueue = []; state.activeQueueIdx = -1; renderQueueButtons(); fillForm(bills[0]); }
+        const merged = presentScan(bills);
         const bad = bills.some(b => !(b.grossWeight && b.tareWeight && b.netWeight) || Math.abs(b.grossWeight - b.tareWeight - b.netWeight) > 0.06);
-        showToast(bad ? 'AI อ่านแล้ว แต่น้ำหนักบางช่องไม่ลงตัว โปรดเทียบกับบิลก่อนบันทึก' : 'AI อ่านบิลสำเร็จ กรุณาตรวจสอบก่อนบันทึก');
+        if (!merged && !pair) showToast(bad ? 'AI อ่านแล้ว แต่น้ำหนักบางช่องไม่ลงตัว โปรดเทียบกับบิลก่อนบันทึก' : 'AI อ่านบิลสำเร็จ กรุณาตรวจสอบก่อนบันทึก');
         return true;
       } catch (e) {
         console.error('AI read failed, falling back to OCR:', e);
@@ -3288,13 +2527,7 @@ function billKey(b) {
           const qrBot = await decodeQrCodesFromCanvas(bottomUrl, 0);
           const b1 = parseThaiBillText(res1.data.text || '', qrTop);
           const b2 = parseThaiBillText(res2.data.text || '', qrBot);
-          state.parsedQueue = [b1, b2];
-          state.activeQueueIdx = 0;
-          fillForm(b1);
-          renderQueueButtons();
-          showToast(usedLang === 'eng'
-            ? 'อ่านบิลคู่โหมดตัวเลขแล้ว กรุณาตรวจสอบชื่อ/แปลงก่อนบันทึก'
-            : 'แยกอ่านบิลคู่ 2 ใบเรียบร้อย! กดสลับตรวจสอบแต่ละใบได้');
+          presentScan([b1, b2]);
         } else {
           statusText.textContent = 'กำลังสแกน QR Code บนใบชั่ง...';
           const qrList = await decodeQrCodesFromCanvas(state.uploadedImageSrc, state.rotation);
@@ -3366,10 +2599,7 @@ function billKey(b) {
           const qrInfo = qrList.length ? `QR: ${qrList.join(' | ')}` : 'QR: (ไม่พบ)';
           rawText.textContent = `[${usedLang}] ${qrInfo}\n--- น้ำหนัก (โซนขวา) ---\n${(weightText || '(ว่าง)').trim()}\n--- แถวทะเบียน/เวลา ---\n${(rowText || '(ว่าง)').trim()}\n--- ข้อความรวม ---\n${(fullText || '(ว่าง)').trim()}`;
 
-          state.parsedQueue = [];
-          state.activeQueueIdx = -1;
-          renderQueueButtons();
-          fillForm(parsed);
+          presentScan([parsed]);
           const foundCount = [parsed.billNo, parsed.plate, parsed.grossWeight, parsed.tareWeight, parsed.netWeight].filter(Boolean).length;
           showToast(foundCount >= 4
             ? `อ่านข้อมูลบิลสำเร็จ (${foundCount}/5 ช่องหลัก) กรุณาตรวจสอบก่อนบันทึก`
@@ -3392,6 +2622,7 @@ function billKey(b) {
     function renderQueueButtons() {
       const wrap = document.getElementById('parsedQueueWrap');
       const btnRow = document.getElementById('parsedQueueButtons');
+      renderMergePanel();
       const saveAllBtn = document.getElementById('btnSaveAllQueue');
       if (!state.parsedQueue.length) {
         wrap.classList.add('hidden');
@@ -3406,7 +2637,7 @@ function billKey(b) {
         const label = item.billNo ? `บิล #${escapeHtml(item.billNo)}` : `ใบที่ ${idx + 1} (${idx === 0 ? 'บน' : 'ล่าง'})`;
         return `
           <button type="button" data-queue-idx="${idx}" class="rounded-xl border px-2 py-3 text-[13px] leading-tight font-bold shadow-sm transition ${active ? 'border-amber-600 bg-amber-500 text-white' : 'border-amber-300 bg-white text-amber-900 hover:bg-amber-100'}">
-            ${label} ${item.plate ? '• ' + escapeHtml(item.plate) : ''} ${item.netWeight ? '(' + fmtTon(item.netWeight) + ' ต.)' : ''}
+            ${label} ${item.plate ? '• ' + escapeHtml(plateName(item.plate)) + ' ' + escapeHtml(item.plate) : ''} ${item.netWeight ? '(' + fmtTon(item.netWeight) + ' ต.)' : ''}
           </button>
         `;
       }).join('');
@@ -3429,7 +2660,7 @@ function billKey(b) {
       const rate = netRatePerTon();
       const header = ['เลขที่บิล', 'วันที่', 'ตัวอย่าง', 'โรงงาน', 'ผู้รับจ้าง/เจ้าของบัญชี', 'ผู้ว่าจ้าง(ชื่อในบิล)', 'แปลง', 'ระยะทาง(กม.)', 'ทะเบียนชาวไร่', 'เลขที่ชั่งเข้า', 'ทะเบียนรถ', 'คนขับ', 'เวลาชั่งเข้า', 'เวลาชั่งออก', 'ประเภทอ้อย', 'รหัสชนิด', 'น้ำหนักรวม(ตัน)', 'น้ำหนักรถ(ตัน)', 'น้ำหนักสุทธิ(ตัน)', 'ค่าตัด(บ./ตัน)', 'ค่าขนส่ง(บ./ตัน)', 'รายได้ค่าตัด(บาท)', 'QR Code', 'น้ำมันที่เติม (ลิตร)'];
       const rows = list.map(b => [
-        b.billNo, b.date, b.sampleNo, b.factory, 'นายเลิศชัย ศรีสวัสดิ์โชคชัย', b.owner, b.plotName || '', b.distanceKm ?? '', b.farmerId, b.weighInNo, b.plate, plateName(b.plate),
+        b.billNo, b.date, b.sampleNo, b.factory, 'นายเลิศชัย ศรีสวัสดิ์โชคชัย', b.owner, b.plotName || '', b.distanceKm ?? '', b.farmerId, b.weighInNo, canonicalPlate(b.plate), plateName(b.plate),
         b.timeIn, b.timeOut, b.caneType, b.caneCode,
         fmtTon(b.grossWeight), fmtTon(b.tareWeight), fmtTon(b.netWeight),
         getBillCutRate(b), getBillHaulRate(b),
@@ -3455,17 +2686,19 @@ function billKey(b) {
       }
       const pdl = document.getElementById('plateSuggestions');
       const pills = document.getElementById('plateQuickPills');
-      const plates = [...new Set(state.bills.map(b => (b.plate || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
+      const plates = knownPlates();
       if (pdl) {
         pdl.innerHTML = plates.map(p => `<option value="${escapeHtml(p)}" label="${escapeHtml(plateLabel(p))}"></option>`).join('');
       }
       if (pills) {
+        pills.hidden = plateParts(document.getElementById('f_plate').value).length > 1;
         pills.innerHTML = plates.slice(0, 6).map(p =>
-          `<button type="button" data-quick-plate="${escapeHtml(p)}" class="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-900 hover:bg-emerald-100">${escapeHtml(plateLabel(p))}</button>`
+          `<button type="button" data-quick-plate="${escapeHtml(p)}" class="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-900 hover:bg-emerald-100">${escapeHtml(plateLabel(p))} · ${escapeHtml(p)}</button>`
         ).join('');
         pills.querySelectorAll('[data-quick-plate]').forEach(btn => {
           btn.addEventListener('click', () => {
             document.getElementById('f_plate').value = btn.dataset.quickPlate;
+            renderPlateHint();
           });
         });
       }
@@ -3580,7 +2813,7 @@ function billKey(b) {
             updateCloudBadge('หยุดซิงก์เพื่อป้องกันการทับข้อมูล ID ซ้ำหรือว่าง','error'); return;
           }
           if (removed.has(id)) continue;
-          ids.add(id); keys.add(billKey(b));
+          ids.add(id); sourceKeys(b).forEach(k => keys.add(k));
           const prev = local.get(id);
           const pending = prev && (prev.synced === false || prev.savedAt >= pullT0 || pendingAtStart.has(id));
           remote.push(pending ? prev : {...b,id,synced:true});
@@ -3592,7 +2825,7 @@ function billKey(b) {
           if (removed.has(id) || !(b.synced === false || b.savedAt >= pullT0 || pendingAtStart.has(id))) {
             backup.push(b); continue;
           }
-          if (keys.has(billKey(b))) b.conflict = 'DUPLICATE';
+          if (sourceKeys(b).some(k => keys.has(k))) b.conflict = 'DUPLICATE';
           else if (b.conflict === 'DUPLICATE') delete b.conflict;
           keep.push(b);
         }
@@ -3612,6 +2845,7 @@ function billKey(b) {
         renderLedger();
         renderRates();
         renderFleet();
+        refreshPlotSuggestions();
         updateCloudBadge(`ดึงข้อมูลสำเร็จ: ${state.bills.length} บิล • ${state.rates.length} เรทแปลง`, 'connected');
         showToast('ดึงข้อมูลจาก Google Sheets เรียบร้อย');
         flushPendingBills();
@@ -3685,13 +2919,7 @@ function billKey(b) {
 
     // ==================== EVENT WIRING ====================
     function initEvents() {
-      const mobileCharts = window.matchMedia('(max-width: 767px)');
-      const refreshCharts = () => {
-        if (state.activeTab === 'dashboard') renderChart(getDashboardFilteredBills());
-      };
-      if (mobileCharts.addEventListener) mobileCharts.addEventListener('change', refreshCharts);
-      else mobileCharts.addListener(refreshCharts);
-      document.querySelectorAll('[data-group]').forEach(btn => btn.addEventListener('click', () => { state.groupBy = btn.dataset.group; renderDashboard(); }));
+      document.querySelectorAll('[data-group]').forEach(btn => btn.addEventListener('click', () => { state.groupBy = btn.dataset.group; renderGroupSummary(getDashboardFilteredBills()); window.lucide?.createIcons(); }));
       document.querySelectorAll('.nav-btn, .nav-btn-m').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
@@ -3699,6 +2927,29 @@ function billKey(b) {
         btn.addEventListener('click', () => switchTab(btn.dataset.goto));
       });
 
+
+      const plateInput = document.getElementById('f_plate');
+      plateInput.addEventListener('input', renderPlateHint);
+      plateInput.addEventListener('change', () => {
+        plateInput.value = canonicalPlate(plateInput.value);
+        renderPlateHint();
+      });
+      document.getElementById('btnSplitPair').addEventListener('click', () => {
+        if (!state.mergeSources || state.saving) return;
+        const form = readCurrentFormObject();
+        const original = combinePair(state.mergeSources);
+        const changed = Object.keys(form).some(k => String(form[k] ?? '') !== String(original[k] ?? ''));
+        if (changed && !confirm('กลับไปตรวจ 2 ใบจากรูปเดิมหรือไม่? ข้อมูลที่แก้ในบิลรวมจะถูกล้าง')) return;
+        presentScan(state.mergeSources, false);
+      });
+      document.getElementById('btnMergePair').addEventListener('click', () => {
+        if (state.saving || state.parsedQueue.length !== 2) return;
+        if (typeof validFuel === 'function' && !validFuel()) return;
+        saveActiveFormIntoQueue();
+        const issue = pairIssue(state.parsedQueue);
+        if (issue) { showToast(issue); return; }
+        presentScan(state.parsedQueue);
+      });
 
       // Auto-calc net weight
       ['f_gross', 'f_tare'].forEach(id => {
@@ -3716,7 +2967,14 @@ function billKey(b) {
       // Image upload & preview
       const input = document.getElementById('billImageInput');
       const handleFile = (file) => {
-        if (!file) return;
+        if (!file || state.saving) return;
+        if (state.mergeSources || state.parsedQueue.length) {
+          if (!confirm('แทนที่ผลอ่านที่ยังไม่ได้บันทึกด้วยรูปใหม่หรือไม่?')) return;
+          state.parsedQueue = [];
+          state.activeQueueIdx = -1;
+          resetForm();
+          renderQueueButtons();
+        }
         const reader = new FileReader();
         reader.onload = e => {
           state.uploadedImageSrc = e.target.result;
@@ -3786,11 +3044,11 @@ function billKey(b) {
 
       document.getElementById('btnLoadSampleOCR').addEventListener('click', () => {
         if (!startScan()) return;
-        state.parsedQueue = structuredClone(INITIAL_BILLS);
-        state.activeQueueIdx = 0;
-        fillForm(state.parsedQueue[0]);
-        renderQueueButtons();
-        showToast('จำลองผลสแกนบิลคู่ #1017 และ #1018 เรียบร้อยแล้ว');
+        clearBillImage();
+        const demo = structuredClone(INITIAL_BILLS);
+        // ตัวอย่างรถพ่วงเที่ยวเดียวกัน ต้องใช้แปลงและอัตราเดียวกัน
+        for (const k of ['plotName','distanceKm','cutFeePerTon']) demo[1][k] = demo[0][k];
+        presentScan(demo);
       });
 
       document.getElementById('btnSaveAllQueue').addEventListener('click', async () => {
@@ -3799,6 +3057,7 @@ function billKey(b) {
         try {
           if (!validFuel()) return;
           saveActiveFormIntoQueue();
+          if (state.parsedQueue.some(item => invalidPairFields(item))) return;
           const added = [], skipped = [], remaining = [];
           state.parsedQueue.forEach((item, i) => {
             const billNo = String(item.billNo || '').trim();
@@ -3807,7 +3066,7 @@ function billKey(b) {
               remaining.push(item);           // เก็บไว้ให้แก้ต่อ
               return;
             }
-            if (state.bills.some(b => billKey(b) === billKey(item))) {
+            if (duplicateSource(item)) {
               skipped.push(`#${billNo} (เลขบิลซ้ำกับที่มีอยู่แล้ววันเดียวกัน — ตรวจเลขบิล/วันที่)`);
               remaining.push(item);           // ไม่ทิ้งใบนี้เงียบๆ เก็บไว้ในคิวให้แก้ต่อ
               return;
@@ -3852,7 +3111,12 @@ function billKey(b) {
         }
       });
 
-      document.getElementById('btnResetForm').addEventListener('click', resetForm);
+      document.getElementById('btnResetForm').addEventListener('click', () => {
+        state.parsedQueue = [];
+        state.activeQueueIdx = -1;
+        resetForm();
+        renderQueueButtons();
+      });
 
       document.getElementById('ocrForm').addEventListener('submit', async e => {
         e.preventDefault();
@@ -3871,9 +3135,10 @@ function billKey(b) {
         if (!record.grossWeight || !record.tareWeight || !record.netWeight) miss.push('น้ำหนักรวม/รถ/สุทธิ');
         if (miss.length) { showToast('กรอกให้ครบ: ' + miss.join(', ')); return; }
 
+        if (invalidPairFields(record)) return;
         const wasEditing = !!state.editingId;
         if (wasEditing && !state.bills.some(b => b.id === state.editingId)) { showToast('บิลนี้ถูกลบแล้ว กรุณาดึงข้อมูลใหม่'); return; }
-        if (state.bills.some(b => b.id !== state.editingId && billKey(b) === billKey(record))) {
+        if (duplicateSource(record, state.editingId)) {
           showToast(`มีบิลเลขที่ ${record.billNo} วันที่นี้อยู่ในระบบแล้ว (ตรวจเลขบิล หรือลบบิลตัวอย่างออกก่อน)`);
           return;
         }
@@ -4043,7 +3308,10 @@ function billKey(b) {
         document.getElementById('dashFilterTo').value = b;
         renderDashboard();
       }));
-      document.getElementById('btnToggleFilters').addEventListener('click', () => document.getElementById('dashFilterPanel').classList.toggle('hidden'));
+      document.getElementById('btnToggleFilters').addEventListener('click', e => {
+        const hidden = document.getElementById('dashFilterPanel').classList.toggle('hidden');
+        e.currentTarget.setAttribute('aria-expanded',String(!hidden));
+      });
       document.getElementById('btnCloudSyncNav').addEventListener('click', () => document.getElementById('btnCloudSync').click());
 
       // Modals
@@ -4096,6 +3364,7 @@ function billKey(b) {
     // ==================== BOOTSTRAP ====================
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
+      refreshPlotSuggestions();
       document.getElementById('f_date').value = todayISO();
       initEvents();
       if (state.gasUrl) { updateCloudBadge('เชื่อมต่อ Google Sheets แล้ว (กำลังดึงข้อมูลล่าสุด...)', 'syncing'); gasPull(); }
